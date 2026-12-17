@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@/styles/globals.css";
 import { Providers } from "@/app/providers";
 import { bodoniModa, inter, lato } from "@/app/fonts";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 
 export const metadata: Metadata = {
   title: "Vitrine Web",
@@ -15,9 +16,12 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body
-        className={`${bodoniModa.variable} ${inter.variable} ${lato.variable} font-sans antialiased`}
+        className={`${bodoniModa.variable} ${inter.variable} ${lato.variable} font-sans antialiased pb-20 md:pb-0`}
       >
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <MobileBottomNav />
+        </Providers>
       </body>
     </html>
   );

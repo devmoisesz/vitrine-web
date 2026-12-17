@@ -12,7 +12,7 @@ import type { Cart } from "@/types/catalog";
 import { CartItemRow } from "./cart-item-row";
 
 export function StoreCartCard({ cart }: { cart: Cart }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(cart.cart_items.length > 0);
   const logo = cart.store.logo_image_url ?? cart.store.logo_url;
   const itemCount = cartItemCount(cart);
   const subtotal = cartSubtotal(cart);

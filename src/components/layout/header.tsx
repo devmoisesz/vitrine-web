@@ -10,6 +10,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  MoreHorizontal,
   Search,
   ShoppingBag,
   Store,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 
 import whiteLogo from "../../../img/vitrine-web-white.png";
+import blackLogo from "../../../img/vitrine-web-black.png";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { logout } from "@/features/auth/api/authenticate";
 import { useCartCount } from "@/features/cart/hooks/use-cart-count";
@@ -24,7 +26,7 @@ import { useProfile } from "@/features/profile/hooks/use-profile";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 import { authHref } from "@/lib/login-destination";
 
-function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string; exploration?: boolean }) {
+function HeaderContent({ storeSlug, exploration = false, storefrontOverlay = false }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -123,9 +125,9 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-foreground text-background">
-      <div className="relative mx-auto flex min-h-24 max-w-[1400px] flex-wrap items-center px-3 pb-3 md:h-32 md:flex-nowrap md:px-8 md:pb-0">
-        <nav aria-label="Menu principal" className="order-2 flex w-full items-center gap-4 md:absolute md:left-8 md:order-none md:w-auto [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4">
+    <header className={`${pathname === "/perfil" || pathname.startsWith("/perfil/") ? "hidden md:block " : ""}${storefrontOverlay ? "absolute inset-x-0 top-0 z-40 bg-transparent text-white" : `sticky top-0 z-40 bg-foreground text-background md:border-b ${exploration ? "md:border-gray-800 md:bg-black md:text-white" : "md:border-gray-200 md:bg-white md:text-gray-900"}`}`}>
+      <div className={storefrontOverlay ? "flex w-full items-center justify-end px-4 pt-3 md:px-5 md:pt-4" : "relative mx-auto flex min-h-24 max-w-[1720px] flex-wrap items-center px-3 pb-3 md:h-20 md:flex-nowrap md:px-8 md:pb-0"}>
+        {!storefrontOverlay && <nav aria-label="Menu principal" className="order-2 flex w-full items-center gap-4 md:hidden [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4">
           <Link
             href="/lojas"
             className="text-sm font-medium transition-opacity hover:opacity-70"
@@ -147,21 +149,29 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
               {dashboard.label}
             </Link>
           ) : null}
-        </nav>
+        </nav>}
 
-        <Link href="/lojas" className="shrink-0 transition-opacity hover:opacity-80 md:mx-auto">
+        {!storefrontOverlay && <Link href="/lojas" className="shrink-0 transition-opacity hover:opacity-80 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2">
           <Image
             src={whiteLogo}
             alt="Vitrine Web"
             width={220}
             height={220}
             priority
-            className="h-20 w-28 object-contain md:h-40 md:w-40"
+            className="h-20 w-28 object-contain md:hidden"
           />
-        </Link>
+          <Image
+            src={exploration ? whiteLogo : blackLogo}
+            alt=""
+            width={960}
+            height={960}
+            priority
+            className="hidden h-14 w-52 object-cover md:block"
+          />
+        </Link>}
 
-        <div className="ml-auto flex items-center gap-1.5 md:absolute md:right-8 md:gap-3">
-          {dashboard ? (
+        <div className={storefrontOverlay ? "ml-auto flex items-center gap-1.5 md:gap-2" : "ml-auto flex items-center gap-1.5 md:absolute md:right-8 md:gap-2"}>
+          {!storefrontOverlay && dashboard ? (
             <Link prefetch={false}
               href={dashboard.href}
               aria-label={dashboard.label}
@@ -171,13 +181,7 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
             </Link>
           ) : null}
           {!exploration && <><div
-            className="hidden items-center overflow-hidden border-b transition-all duration-200 md:flex"
-            style={{
-              width: isSearchOpen ? "14rem" : "0",
-              borderColor: isSearchOpen
-                ? "var(--color-background)"
-                : "transparent",
-            }}
+            className={`hidden items-center overflow-hidden border-b transition-[width,border-color] duration-200 md:flex ${isSearchOpen ? "w-24 border-gray-300 lg:w-40 xl:w-56" : "w-0 border-transparent"}`}
           >
             <input
               ref={inputRef}
@@ -185,7 +189,7 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={searchLabel}
               aria-label={searchLabel}
-              className="w-full bg-transparent py-1 text-sm outline-none placeholder:text-background/50"
+              className={`w-full bg-transparent py-1 text-sm outline-none placeholder:text-background/50 ${storefrontOverlay ? "md:placeholder:text-white/70" : "md:placeholder:text-gray-400"}`}
             />
           </div>
 
@@ -196,7 +200,7 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
               if (!isSearchOpen) setSearchValue(searchParams.get("name") ?? "");
               setIsSearchOpen((open) => !open);
             }}
-            className="flex size-10 items-center justify-center rounded-full bg-background/10 transition-colors hover:bg-background/20"
+            className={`flex size-10 items-center justify-center rounded-full transition-colors ${storefrontOverlay ? "bg-black/30 text-white hover:bg-black/50" : "bg-background/10 hover:bg-background/20 md:bg-transparent md:hover:bg-gray-100"}`}
           >
             {isSearchOpen ? (
               <X className="size-5" />
@@ -205,21 +209,22 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
             )}
           </button></>}
 
-          {isAuthLoading ? (
+          {!storefrontOverlay && isAuthLoading && (
             <div
               aria-label="Carregando dados da conta"
-              className="h-10 w-28 animate-pulse rounded-full bg-background/15"
+              className="h-10 w-28 animate-pulse rounded-full bg-background/15 md:bg-gray-100"
             />
-          ) : isAuthenticated ? (
+          )}
+          {!storefrontOverlay && !isAuthLoading && isAuthenticated && (
             <>
               <Menu.Root modal={false}>
                 <Menu.Trigger
                   aria-label="Abrir menu da conta"
-                  className="flex h-10 items-center gap-2 rounded-full bg-background/10 py-1 pl-1 pr-2 transition-colors hover:bg-background/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
+                  className="flex h-10 items-center gap-2 rounded-full bg-background/10 py-1 pl-1 pr-2 transition-colors hover:bg-background/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background md:bg-transparent md:hover:bg-gray-100 md:focus-visible:outline-gray-900"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-8 items-center justify-center rounded-full bg-background text-xs font-bold text-foreground"
+                    className="flex size-8 items-center justify-center rounded-full bg-background text-xs font-bold text-foreground md:bg-gray-100"
                   >
                     {isProfileLoading ? "" : initials || "U"}
                   </span>
@@ -244,6 +249,14 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
                     className="z-[60]"
                   >
                     <Menu.Popup className="max-h-[calc(100vh-1rem)] min-w-52 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-md outline-none">
+                      {dashboard && (
+                        <Menu.Item
+                          onClick={() => router.push(dashboard.href)}
+                          className="cursor-pointer rounded-lg px-3 py-2 text-sm text-foreground outline-none transition-colors hover:bg-muted data-[highlighted]:bg-muted focus-visible:ring-2 focus-visible:ring-foreground/30"
+                        >
+                          {dashboard.label}
+                        </Menu.Item>
+                      )}
                       <Menu.Item
                         onClick={() => router.push("/perfil")}
                         className="cursor-pointer rounded-lg px-3 py-2 text-sm text-foreground outline-none transition-colors hover:bg-muted data-[highlighted]:bg-muted focus-visible:ring-2 focus-visible:ring-foreground/30"
@@ -284,7 +297,7 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
               <Link
                 href="/carrinho"
                 aria-label="Meus carrinhos"
-                className="relative flex size-10 items-center justify-center rounded-full bg-background/10 transition-colors hover:bg-background/20"
+                className="relative flex size-10 items-center justify-center rounded-full bg-background/10 transition-colors hover:bg-background/20 md:bg-transparent md:hover:bg-gray-100"
               >
                 <ShoppingBag className="size-5" />
 
@@ -295,22 +308,52 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
                 )}
               </Link>
             </>
-          ) : (
+          )}
+          {!isAuthLoading && !isAuthenticated && (
             <>
               <Link
                 href={authHref("/cadastro", returnTo)}
-                className="whitespace-nowrap rounded-full bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-opacity hover:opacity-80 sm:px-5 sm:py-2 sm:text-sm"
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:px-5 sm:py-2 sm:text-sm ${storefrontOverlay ? "bg-white text-gray-900" : `bg-background text-foreground ${exploration ? "md:bg-white md:text-gray-900" : "md:bg-gray-900 md:text-white"}`}`}
               >
                 Criar Conta
               </Link>
               <Link
                 href={authHref("/login", returnTo)}
-                className="whitespace-nowrap rounded-full bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-opacity hover:opacity-80 sm:px-5 sm:py-2 sm:text-sm"
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-80 sm:px-5 sm:py-2 sm:text-sm ${storefrontOverlay ? "bg-black/30 text-white" : `bg-background text-foreground ${exploration ? "md:bg-transparent md:text-white" : "md:bg-transparent md:text-gray-900"}`}`}
               >
                 Entrar
               </Link>
             </>
           )}
+
+          <div className="hidden md:block">
+            <Menu.Root modal={false}>
+              <Menu.Trigger
+                aria-label="Mais opções"
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${storefrontOverlay ? "bg-black/30 text-white hover:bg-black/50 focus-visible:outline-white" : exploration ? "text-white hover:bg-white/10 focus-visible:outline-white" : "hover:bg-gray-100 focus-visible:outline-gray-900"}`}
+              >
+                <MoreHorizontal aria-hidden="true" className="size-5" />
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner
+                  side="bottom"
+                  align="end"
+                  sideOffset={8}
+                  className="z-[60]"
+                >
+                  <Menu.Popup className="min-w-64 origin-top-right rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0 data-[ending-style]:-translate-y-1 data-[ending-style]:opacity-0">
+                    <Menu.Item
+                      onClick={() => router.push("/lojas")}
+                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm outline-none transition-colors hover:bg-gray-50 data-[highlighted]:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-300"
+                    >
+                      <Store aria-hidden="true" className="size-4 shrink-0 text-gray-500" />
+                      <span>Empresas que usam a Vitrine Web</span>
+                    </Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </div>
         </div>
       </div>
 
@@ -330,10 +373,10 @@ function HeaderContent({ storeSlug, exploration = false }: { storeSlug?: string;
   );
 }
 
-export function Header({ storeSlug, exploration }: { storeSlug?: string; exploration?: boolean } = {}) {
+export function Header({ storeSlug, exploration, storefrontOverlay }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean } = {}) {
   return (
     <Suspense fallback={null}>
-      <HeaderContent key={`${storeSlug ?? "stores"}:${Boolean(exploration)}`} storeSlug={storeSlug} exploration={exploration} />
+      <HeaderContent key={`${storeSlug ?? "stores"}:${Boolean(exploration)}:${Boolean(storefrontOverlay)}`} storeSlug={storeSlug} exploration={exploration} storefrontOverlay={storefrontOverlay} />
     </Suspense>
   );
 }

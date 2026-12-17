@@ -11,13 +11,16 @@ import { useProfile } from "@/features/profile/hooks/use-profile";
 
 function ProfileSkeleton() {
   return (
-    <div className="space-y-6">
-      {Array.from({ length: 3 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-52 animate-pulse border border-border bg-muted"
-        />
-      ))}
+    <div role="status" aria-label="Carregando perfil" className="space-y-5">
+      <div className="flex h-24 items-center gap-4 rounded-xl border border-border p-4">
+        <div className="size-14 animate-pulse rounded-full bg-muted" />
+        <div className="flex-1 space-y-2">
+          <div className="h-4 w-40 animate-pulse bg-muted" />
+          <div className="h-3 w-56 max-w-full animate-pulse bg-muted" />
+        </div>
+      </div>
+      <div className="h-52 animate-pulse rounded-xl border border-border bg-muted" />
+      <div className="h-36 animate-pulse rounded-xl border border-border bg-muted" />
     </div>
   );
 }
@@ -45,7 +48,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+        <main className="mx-auto max-w-4xl px-4 pt-4 pb-8 md:px-8 md:py-12">
           <ProfileSkeleton />
         </main>
       </div>
@@ -55,7 +58,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+        <main className="mx-auto max-w-4xl px-4 pt-4 pb-8 md:px-8 md:py-12">
           <ProfileSkeleton />
         </main>
       </div>
@@ -64,8 +67,8 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
-          <div className="border border-dashed border-border p-8 text-center">
+        <main className="mx-auto max-w-4xl px-4 pt-4 pb-8 md:px-8 md:py-12">
+          <div className="rounded-xl border border-dashed border-border p-8 text-center">
             <h1 className="font-display text-2xl font-semibold">
               Não foi possível carregar seu perfil
             </h1>
@@ -84,23 +87,33 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
-        <p className="eyebrow text-muted-foreground">Sua conta</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">
-          Perfil
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Gerencie seus dados e preferências de acesso.
-        </p>
+      <main className="mx-auto max-w-3xl space-y-5 px-4 pt-4 pb-8 md:px-8 md:py-12">
+        <section className="flex min-w-0 items-center gap-4 rounded-xl border border-border bg-white p-4 md:p-6">
+          <div
+            aria-hidden="true"
+            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gray-100 font-display text-xl font-semibold text-gray-900"
+          >
+            {profile.data.user_name.trim().charAt(0).toUpperCase() || "?"}
+          </div>
+          <div className="min-w-0">
+            <p className="eyebrow text-muted-foreground">Perfil</p>
+            <h1 className="mt-1 truncate font-display text-xl font-semibold text-gray-900">
+              {profile.data.user_name}
+            </h1>
+            <p className="mt-1 truncate text-sm text-muted-foreground">
+              {profile.data.user_email}
+            </p>
+          </div>
+        </section>
         {successMessage && (
           <p
             role="status"
-            className="mt-6 border border-border bg-muted px-4 py-3 text-sm"
+            className="rounded-lg border border-border bg-muted px-4 py-3 text-sm"
           >
             {successMessage}
           </p>
         )}
-        <div className="mt-8 space-y-6">
+        <div className="space-y-4">
           <PersonalDataSection
             profile={profile.data}
             accessToken={accessToken}

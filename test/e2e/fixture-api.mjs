@@ -28,7 +28,7 @@ const product = slug => ({
   id: slug === "loja-a" ? "product-a" : "product-b", name: slug === "loja-a" ? "Produto da loja A" : "Produto da loja B",
   slug: "produto", description: "Produto disponível apenas nesta loja.", price: "40.00", sizes: ["M", "G"], stock: 8, status: "ATIVO",
   storeId: slug === "loja-a" ? "store-a" : "store-b", categoryId: "category", subcategoryId: "subcategory", createdAt: "2026-10-09T00:00:00.000Z",
-  store: { id: slug === "loja-a" ? "store-a" : "store-b", slug, name: slug === "loja-a" ? "Loja de teste A" : "Loja de teste B" },
+  store: { id: slug === "loja-a" ? "store-a" : "store-b", slug, name: slug === "loja-a" ? "Loja de teste A" : "Loja de teste B", logo_image_url: slug === "loja-a" ? base + "/logo.svg" : null },
   products_images: [],
 });
 const server = createServer(async (req, res) => {

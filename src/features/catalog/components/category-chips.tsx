@@ -4,7 +4,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { twMerge } from "tailwind-merge";
 import { useCategories } from "@/features/catalog/hooks/use-categories";
 
-export function CategoryChips({ basePath }: { basePath: string }) {
+export function CategoryChips({
+  basePath,
+  flush = false,
+}: {
+  basePath: string;
+  flush?: boolean;
+}) {
   const { data: categories } = useCategories();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,10 +41,11 @@ export function CategoryChips({ basePath }: { basePath: string }) {
         ? "border-foreground bg-foreground text-background"
         : "border-border text-muted-foreground",
     );
+  const horizontalPadding = flush ? "mx-0 px-3" : "-mx-4 px-4";
 
   return (
     <div className="flex flex-col gap-2 border-b border-border py-3">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className={`${horizontalPadding} flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
         <button
           type="button"
           aria-pressed={!activeCategoryId}
@@ -61,7 +68,7 @@ export function CategoryChips({ basePath }: { basePath: string }) {
       </div>
 
       {activeCategory && activeCategory.subcategories.length > 0 && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className={`${horizontalPadding} flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
           {activeCategory.subcategories.map((subcategory) => (
             <button
               key={subcategory.id}

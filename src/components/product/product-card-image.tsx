@@ -4,17 +4,19 @@ interface ProductCardImageProps {
   imageUrl: string | null;
   productName: string;
   isOutOfStock: boolean;
+  variant?: "default" | "storefront";
 }
 
 export function ProductCardImage({
   imageUrl,
   productName,
   isOutOfStock,
+  variant = "default",
 }: ProductCardImageProps) {
   return (
     <div
       data-slot="product-card-image"
-      className="relative aspect-[3/4] w-full overflow-hidden bg-muted"
+      className={`relative ${variant === "storefront" ? "aspect-square" : "aspect-[3/4]"} w-full overflow-hidden bg-muted`}
     >
       {imageUrl ? (
         <Image

@@ -51,3 +51,18 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+@keyframes storefront-sheet-enter {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .storefront-bottom-sheet {
+    animation: storefront-sheet-enter 220ms ease-out both;
+  }
+}

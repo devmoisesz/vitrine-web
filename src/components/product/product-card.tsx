@@ -14,9 +14,10 @@ import { ProductCardPrice } from "./product-card-price";
 
 interface ProductCardProps {
   product: Product;
+  variant?: "default" | "storefront";
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, variant = "default" }: ProductCardProps) {
   const router = useRouter();
   const { isAuthenticated, accessToken } = useAuth();
   const { mutate: addToCart, isPending } = useAddToCart();
@@ -45,6 +46,32 @@ export function ProductCard({ product }: ProductCardProps) {
       onSuccess: () => toast.success("Adicionado ao carrinho desta loja."),
       onError: (error) => toast.error(error.message || "Não foi possível adicionar o produto."),
     });
+  }
+
+  if (variant === "storefront") {
+    return (
+      <article
+        data-slot="product-card"
+        className="group min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white"
+      >
+        <Link href={`/produto/${product.id}`} aria-label={`Ver ${product.name}`}>
+          <ProductCardImage
+            imageUrl={mainImage}
+            productName={product.name}
+            isOutOfStock={isOutOfStock}
+            variant="storefront"
+          />
+        </Link>
+        <div className="space-y-1.5 p-3">
+          <Link href={`/produto/${product.id}`} className="block">
+            <span className="line-clamp-2 text-sm font-medium leading-tight text-gray-900">
+              {product.name}
+            </span>
+          </Link>
+          <ProductCardPrice price={product.price} variant="storefront" />
+        </div>
+      </article>
+    );
   }
 
   return (

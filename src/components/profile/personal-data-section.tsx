@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { ChevronRight, Mail, UserRound, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ const schema = z.object({
   email: z.string().trim().email("Informe um e-mail válido."),
 });
 type Values = z.infer<typeof schema>;
+type EditableField = "name" | "email";
 
 export function PersonalDataSection({
   profile,
@@ -25,6 +28,7 @@ export function PersonalDataSection({
   accessToken: string;
   onSuccess: (message: string) => void;
 }) {
+  const [activeField, setActiveField] = useState<EditableField | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { name: profile.user_name, email: profile.user_email },
@@ -34,6 +38,12 @@ export function PersonalDataSection({
     () => form.reset({ name: profile.user_name, email: profile.user_email }),
     [profile, form],
   );
+
+  function openEditor(field: EditableField) {
+    form.reset({ name: profile.user_name, email: profile.user_email });
+    form.clearErrors();
+    setActiveField(field);
+  }
 
   async function submit(values: Values) {
     form.clearErrors();
@@ -45,6 +55,7 @@ export function PersonalDataSection({
           : {}),
       });
       form.reset(values);
+      setActiveField(null);
       onSuccess("Dados atualizados.");
     } catch (error) {
       const message =
@@ -62,61 +73,129 @@ export function PersonalDataSection({
   }
 
   return (
-    <section
-      aria-labelledby="dados-pessoais"
-      className="border border-border p-5 md:p-7"
-    >
-      <h2 id="dados-pessoais" className="font-display text-2xl font-semibold">
-        Dados pessoais
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Mantenha suas informações de contato atualizadas.
-      </p>
-      <form
-        onSubmit={form.handleSubmit(submit)}
-        className="mt-6 grid gap-5 md:grid-cols-2"
+    <>
+      <section
+        aria-labelledby="dados-pessoais"
+        className="rounded-xl border border-border bg-white p-4 md:p-6"
       >
-        <label className="grid gap-2 text-sm font-medium">
-          Nome
-          <Input
-            {...form.register("name")}
-            autoComplete="name"
-            aria-invalid={Boolean(form.formState.errors.name)}
-          />
-          {form.formState.errors.name && (
-            <span className="text-sm text-destructive">
-              {form.formState.errors.name.message}
-            </span>
-          )}
-        </label>
-        <label className="grid gap-2 text-sm font-medium">
-          E-mail
-          <Input
-            {...form.register("email")}
-            type="email"
-            autoComplete="email"
-            aria-invalid={Boolean(form.formState.errors.email)}
-          />
-          {form.formState.errors.email && (
-            <span className="text-sm text-destructive">
-              {form.formState.errors.email.message}
-            </span>
-          )}
-        </label>
-        {form.formState.errors.root && (
-          <p className="text-sm text-destructive md:col-span-2">
-            {form.formState.errors.root.message}
-          </p>
-        )}
-        <div className="md:col-span-2">
-          <Button
-            type="submit"
-            disabled={!form.formState.isDirty || update.isPending}
+        <h2 id="dados-pessoais" className="font-display text-xl font-semibold">
+          Informações pessoais
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Gerencie as informações vinculadas à sua conta.
+        </p>
+        <div className="mt-4 divide-y divide-border">
+          <button
+            type="button"
+            onClick={() => openEditor("name")}
+            className="flex min-h-16 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
-            {update.isPending ? "Salvando…" : "Salvar"}
-          </Button>
+            <UserRound aria-hidden="true" className="size-5 shrink-0 text-gray-500" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted-foreground">Nome completo</span>
+              <span className="mt-1 block truncate text-sm font-medium text-gray-900">
+                {profile.user_name}
+              </span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-gray-400" />
+          </button>
+          <button
+            type="button"
+            onClick={() => openEditor("email")}
+            className="flex min-h-16 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          >
+            <Mail aria-hidden="true" className="size-5 shrink-0 text-gray-500" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted-foreground">Endereço de e-mail</span>
+              <span className="mt-1 block truncate text-sm font-medium text-gray-900">
+                {profile.user_email}
+              </span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-gray-400" />
+          </button>
         </div>
-      </form>
-    </section>
+      </section>
+
+      <Dialog.Root
+        open={activeField !== null}
+        onOpenChange={(open) => {
+          if (!open) setActiveField(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-[70] bg-black/40" />
+          <Dialog.Viewport className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+            <Dialog.Popup className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-background p-5 shadow-xl outline-none md:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <Dialog.Title className="font-display text-xl font-semibold">
+                    {activeField === "name" ? "Editar nome completo" : "Editar endereço de e-mail"}
+                  </Dialog.Title>
+                  <Dialog.Description className="mt-1 text-sm text-muted-foreground">
+                    As alterações serão aplicadas à sua conta.
+                  </Dialog.Description>
+                </div>
+                <Dialog.Close
+                  render={<Button variant="ghost" size="sm" aria-label="Fechar edição" />}
+                >
+                  <X aria-hidden="true" />
+                </Dialog.Close>
+              </div>
+
+              <form onSubmit={form.handleSubmit(submit)} className="mt-5 space-y-4">
+                {activeField === "name" ? (
+                  <label className="grid gap-2 text-sm font-medium">
+                    Nome completo
+                    <Input
+                      {...form.register("name")}
+                      autoComplete="name"
+                      autoFocus
+                      aria-invalid={Boolean(form.formState.errors.name)}
+                    />
+                    {form.formState.errors.name && (
+                      <span className="text-sm text-destructive">
+                        {form.formState.errors.name.message}
+                      </span>
+                    )}
+                  </label>
+                ) : (
+                  <label className="grid gap-2 text-sm font-medium">
+                    Endereço de e-mail
+                    <Input
+                      {...form.register("email")}
+                      type="email"
+                      autoComplete="email"
+                      autoFocus
+                      aria-invalid={Boolean(form.formState.errors.email)}
+                    />
+                    {form.formState.errors.email && (
+                      <span className="text-sm text-destructive">
+                        {form.formState.errors.email.message}
+                      </span>
+                    )}
+                  </label>
+                )}
+                {form.formState.errors.root && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {form.formState.errors.root.message}
+                  </p>
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <Dialog.Close render={<Button variant="secondary" />}>
+                    Cancelar
+                  </Dialog.Close>
+                  <Button
+                    type="submit"
+                    disabled={update.isPending || !form.formState.isDirty}
+                  >
+                    {update.isPending ? "Salvando…" : "Salvar alterações"}
+                  </Button>
+                </div>
+              </form>
+            </Dialog.Popup>
+          </Dialog.Viewport>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   );
 }

@@ -13,7 +13,16 @@ test("discovery cards, accessible filters, URL state and legacy redirect", async
   await expect(page).toHaveURL(/\/lojas$/);
   await expect(page.getByRole("heading", { name: "Explorar lojas" })).toBeVisible();
   const header = page.locator("header");
-  await expect(header.getByRole("link", { name: "Explorar lojas" })).toBeVisible();
+  if (info.project.name === "mobile") {
+    await expect(header.getByRole("link", { name: "Explorar lojas" })).toBeVisible();
+  } else {
+    await expect(header.getByRole("link", { name: "Explorar lojas" })).toBeHidden();
+    const moreOptions = header.getByRole("button", { name: "Mais opções" });
+    await expect(moreOptions).toBeVisible();
+    await moreOptions.click();
+    await expect(page.getByRole("menuitem", { name: "Empresas que usam a Vitrine Web" })).toBeVisible();
+    await page.getByRole("heading", { name: "Explorar lojas" }).click();
+  }
   await expect(header.getByRole("link", { name: "Contato" })).toHaveCount(0);
   await expect(header.getByRole("button", { name: "Abrir busca" })).toHaveCount(0);
   await expect(page.locator("footer").getByRole("link", { name: "Contato" })).toBeVisible();
@@ -61,6 +70,109 @@ test("commercial entry and per-store catalogues remain public and isolated", asy
   await page.goto("/loja/loja-b");
   await expect(page.getByText("Produto da loja B", { exact: true })).toBeVisible();
   await expect(page.getByText("Produto da loja A", { exact: true })).toHaveCount(0);
+});
+
+test("product detail uses its owning store identity and links directly back to its catalog", async ({ page }) => {
+  await page.goto("/produto/product-a");
+  await expect(page.getByRole("heading", { name: "Produto da loja A" })).toBeVisible();
+  await expect(page.getByRole("banner")).toContainText("Voltar ao catálogo");
+  await expect(page.getByRole("banner")).not.toContainText("Vitrine Web");
+  await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toBeVisible();
+  await expect(page.locator('[data-slot="store-product-logo"]'))
+    .toHaveCSS("background-color", "rgb(34, 34, 34)");
+  const bannerBox = await page.getByRole("banner").boundingBox();
+  const logoBox = await page.locator('[data-slot="store-product-logo"]').boundingBox();
+  expect(bannerBox && logoBox && logoBox.x > bannerBox.x + bannerBox.width / 2).toBe(true);
+  expect(logoBox && bannerBox && logoBox.y + logoBox.height > bannerBox.y + bannerBox.height).toBe(true);
+  await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
+    .toHaveAttribute("href", "/loja/loja-a/produtos");
+  await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
+  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+
+  await page.goto("/produto/product-b");
+  await expect(page.getByRole("heading", { name: "Produto da loja B" })).toBeVisible();
+  await expect(page.getByRole("banner")).not.toContainText("Vitrine Web");
+  await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
+    .toHaveAttribute("href", "/loja/loja-b/produtos");
+  await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toHaveCount(0);
+});
+
+test("storefront product grid adapts across mobile, tablet and desktop widths", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "Responsive viewport coverage");
+  await page.goto("/loja/loja-a/produtos");
+
+  const grid = page.locator('[data-slot="product-grid"]');
+  for (const [width, columns] of [[390, 2], [768, 2], [1024, 3], [1440, 4], [1920, 4]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(grid).toBeVisible();
+    expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length))
+      .toBe(columns);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
+test("mobile store products provide compact search, grid and More drawer", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "Mobile storefront layout");
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/");
+  let bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
+  await bottomNav.getByRole("link", { name: "Início" }).click();
+  await expect(page).toHaveURL(/\/lojas$/);
+  await expect(bottomNav.getByRole("link", { name: "Configurações" })).toHaveCount(0);
+
+  await page.goto("/loja/loja-a/produtos");
+
+  const search = page.getByRole("searchbox", { name: "Buscar em Loja de teste A" });
+  await expect(search).toBeVisible();
+  await search.fill("Produto da loja A");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/name=Produto\+da\+loja\+A/);
+  await expect(page.getByText("Produto da loja A", { exact: true })).toBeVisible();
+  await expect(page.getByText("Buscar produtos nesta loja")).toHaveCount(0);
+
+  bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
+  await bottomNav.getByRole("link", { name: "Perfil" }).click();
+  await expect(page).toHaveURL(/\/perfil$/);
+  await page.getByRole("navigation", { name: "Navegação inferior" }).getByRole("link", { name: "Início" }).click();
+  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+
+  const grid = page.locator('[data-slot="product-grid"]');
+  await expect(grid).toBeVisible();
+  expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
+  await bottomNav.getByRole("link", { name: "Início" }).click();
+  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  expect(await page.evaluate(() => localStorage.getItem("ultimaLojaVitrine"))).toBe("/loja/loja-a/produtos");
+  await page.goto("/loja/loja-a/produtos");
+  bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
+  await bottomNav.getByRole("button", { name: "Mais" }).click();
+  const drawer = page.getByRole("dialog", { name: "Mais opções" });
+  await expect(drawer.getByRole("link", { name: "Empresas que usam a Vitrine Web" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Entenda a Vitrine Web" })).toBeVisible();
+  await expect(drawer.getByRole("link", { name: "Contato" })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar menu" }).click({ position: { x: 195, y: 100 } });
+  await expect(drawer).toHaveCount(0);
+
+  await page.goto("/");
+  const globalNav = page.getByRole("navigation", { name: "Navegação inferior" });
+  await expect(globalNav).toBeVisible();
+  await expect(globalNav.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/sobre");
+  await expect(page.getByRole("navigation", { name: "Navegação inferior" })).toBeVisible();
+
+  await page.goto("/login?redirect=/loja/loja-a/produtos");
+  await login(page, "admin@example.test");
+  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(
+    page.getByRole("navigation", { name: "Navegação inferior" }).getByRole("link", { name: "Configurações" }),
+  ).toBeVisible();
+
+  await page.goto("/perfil");
+  await expect(page.locator("header.sticky")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Navegação inferior" })).toBeVisible();
 });
 
 test("discovery shows loading, empty results and a recoverable API error", async ({ page, request }) => {

@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  BookOpen,
+  Building2,
+  ChevronRight,
+  Headset,
+  House,
+  MoreHorizontal,
+  Settings,
+  UserRound,
+} from "lucide-react";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { isAdminRole } from "@/lib/roles";
+
+const LAST_STORE_KEY = "ultimaLojaVitrine";
+
+const moreLinks = [
+  {
+    href: "/lojas",
+    label: "Empresas que usam a Vitrine Web",
+    Icon: Building2,
+  },
+  { href: "/sobre", label: "Entenda a Vitrine Web", Icon: BookOpen },
+  { href: "/contato", label: "Contato", Icon: Headset },
+];
+
+function isWithinPath(pathname: string, route: string) {
+  return pathname === route || pathname.startsWith(`${route}/`);
+}
+
+function getStoreProductsPath(pathname: string) {
+  const match = pathname.match(/^\/loja\/([a-zA-Z0-9_-]+)(?:\/produtos)?\/?$/);
+  return match ? `/loja/${match[1]}/produtos` : null;
+}
+
+function getSavedStoreProductsPath() {
+  const savedPath = window.localStorage.getItem(LAST_STORE_KEY);
+  return savedPath && /^\/loja\/[a-zA-Z0-9_-]+\/produtos$/.test(savedPath)
+    ? savedPath
+    : null;
+}
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { role, isLoading } = useAuth();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const firstDrawerLinkRef = useRef<HTMLAnchorElement>(null);
+
+  const isAdmin = !isLoading && isAdminRole(role);
+  const isHomeActive = pathname === "/" || pathname.startsWith("/loja/");
+  const isSettingsActive =
+    isWithinPath(pathname, "/painel") || isWithinPath(pathname, "/admin");
+  const isProfileActive = [
+    "/perfil",
+    "/pedidos",
+    "/enderecos",
+    "/carrinho",
+    "/carrinhos",
+  ].some((route) => isWithinPath(pathname, route));
+  const isMoreActive = ["/lojas", "/sobre", "/contato"].some((route) =>
+    isWithinPath(pathname, route),
+  );
+
+  useEffect(() => {
+    const currentStorePath = getStoreProductsPath(pathname);
+    if (currentStorePath) {
+      window.localStorage.setItem(LAST_STORE_KEY, currentStorePath);
+    }
+  }, [pathname]);
+
+  function closeMore() {
+    setIsMoreOpen(false);
+    moreButtonRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsMoreOpen(false);
+        moreButtonRef.current?.focus();
+      }
+    }
+    firstDrawerLinkRef.current?.focus();
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isMoreOpen]);
+
+  const itemClass = (active: boolean) =>
+    `flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 ${
+      active ? "font-semibold text-black" : "text-gray-600"
+    }`;
+
+  function navigateHome(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    const currentStorePath = getStoreProductsPath(pathname);
+    if (currentStorePath) {
+      window.localStorage.setItem(LAST_STORE_KEY, currentStorePath);
+    }
+    router.push(
+      currentStorePath ?? getSavedStoreProductsPath() ?? "/lojas",
+    );
+  }
+
+  return (
+    <>
+      <nav
+        aria-label="Navegação inferior"
+        className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <Link
+          href="/lojas"
+          onClick={navigateHome}
+          aria-current={isHomeActive ? "page" : undefined}
+          className={itemClass(isHomeActive)}
+        >
+          <House aria-hidden="true" className="size-5" />
+          <span className="text-[11px]">Início</span>
+        </Link>
+        {isAdmin && (
+          <Link
+            href="/admin"
+            aria-current={isSettingsActive ? "page" : undefined}
+            className={itemClass(isSettingsActive)}
+          >
+            <Settings aria-hidden="true" className="size-5" />
+            <span className="text-[11px]">Configurações</span>
+          </Link>
+        )}
+        <Link
+          href="/perfil"
+          aria-current={isProfileActive ? "page" : undefined}
+          className={itemClass(isProfileActive)}
+        >
+          <UserRound aria-hidden="true" className="size-5" />
+          <span className="text-[11px]">Perfil</span>
+        </Link>
+        <button
+          type="button"
+          ref={moreButtonRef}
+          aria-haspopup="dialog"
+          aria-controls="more-options-dialog"
+          aria-expanded={isMoreOpen}
+          onClick={() => setIsMoreOpen(true)}
+          className={itemClass(isMoreActive)}
+        >
+          <MoreHorizontal aria-hidden="true" className="size-5" />
+          <span className="text-[11px]">Mais</span>
+        </button>
+      </nav>
+
+      {isMoreOpen && (
+        <div className="fixed inset-0 z-[60] md:hidden">
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            onClick={closeMore}
+            className="absolute inset-0 h-full w-full bg-black/60"
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mais opções"
+            id="more-options-dialog"
+            className="storefront-bottom-sheet absolute inset-x-0 bottom-0 rounded-t-3xl bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+          >
+            <div className="mx-auto mb-4 mt-3 h-1 w-10 rounded-full bg-gray-300" />
+            <div className="divide-y divide-gray-200">
+              {moreLinks.map(({ href, label, Icon }, index) => (
+                <Link
+                  key={href}
+                  href={href}
+                  ref={index === 0 ? firstDrawerLinkRef : undefined}
+                  onClick={() => setIsMoreOpen(false)}
+                  className="flex min-h-14 items-center gap-3 text-sm text-gray-900"
+                >
+                  <Icon aria-hidden="true" className="size-5 text-gray-600" />
+                  <span className="flex-1">{label}</span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 text-gray-500"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

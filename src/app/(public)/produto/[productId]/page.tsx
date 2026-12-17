@@ -9,7 +9,7 @@ import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { SizeSelector } from "@/components/product/size-selector";
-import { Header } from "@/components/layout/header";
+import { StoreProductHeader } from "@/components/product/store-product-header";
 import { Button } from "@/components/ui/button";
 import { useProductDetail } from "@/features/catalog/hooks/use-product-detail";
 import { formatBRL } from "@/lib/format";
@@ -36,7 +36,7 @@ function ProductContent({ productId }: { productId: string }) {
   useEffect(() => { if (!notice) return; const timeout = window.setTimeout(() => setNotice(null), 3000); return () => window.clearTimeout(timeout); }, [notice]);
 
   return (
-    <div className="min-h-screen bg-background"><Header storeSlug={data?.product.store.slug} /><main id="conteudo" className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+    <div className="min-h-screen bg-background">{!isLoading && !isError && data && <StoreProductHeader store={data.product.store} />}<main id="conteudo" className="mx-auto max-w-6xl px-4 pt-6 pb-8 md:px-8 md:pt-8 md:pb-12">
       {isLoading ? <ProductSkeleton /> : isError || !data ? (
         <div className="border border-dashed border-border p-10 text-center">
           <h1 className="font-display text-2xl font-semibold">{(error as { status?: number } | null)?.status === 404 ? "Produto não encontrado" : "Não foi possível carregar este produto"}</h1>
