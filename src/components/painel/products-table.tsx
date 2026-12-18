@@ -127,7 +127,120 @@ export function ProductsTable({
         desfeita.
       </ConfirmDialog>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+      <div className="space-y-3 md:hidden">
+        {data.map((product) => {
+          const mainImage = getMainImage(product);
+          return (
+            <article
+              key={product.id}
+              className="relative rounded-xl border border-gray-200 bg-white p-4"
+            >
+              <div className="flex items-start gap-3">
+                {mainImage ? (
+                  <Image
+                    src={mainImage}
+                    alt={product.name}
+                    width={64}
+                    height={64}
+                    className="size-16 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="size-16 shrink-0 rounded-lg bg-gray-100" />
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-black">
+                    {product.name}
+                  </p>
+                  <p className="mt-1 font-semibold text-gray-900">
+                    {formatPrice(product.price)}
+                  </p>
+                </div>
+
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMenuOpen(
+                        menuOpen === product.id ? null : product.id,
+                      )
+                    }
+                    className="rounded-lg p-2 text-gray-500 hover:bg-gray-50"
+                    aria-label={`Abrir menu de ações de ${product.name}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen === product.id}
+                  >
+                    <MoreVertical className="size-5" />
+                  </button>
+
+                  {menuOpen === product.id && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Fechar menu de ações"
+                        className="fixed inset-0 z-10 cursor-default"
+                        onClick={() => setMenuOpen(null)}
+                      />
+                      <div
+                        role="menu"
+                        aria-label={`Ações de ${product.name}`}
+                        className="absolute right-0 top-12 z-20 w-44 rounded-xl border border-gray-200 bg-white py-1 shadow-lg"
+                      >
+                        <Link
+                          prefetch={false}
+                          href={`/painel/produtos/${product.id}/editar`}
+                          role="menuitem"
+                          className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50"
+                          onClick={() => setMenuOpen(null)}
+                        >
+                          Editar
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={togglingId === product.id}
+                          onClick={() => {
+                            setMenuOpen(null);
+                            handleToggleStatus(product);
+                          }}
+                          className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          {togglingId === product.id && (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          )}
+                          {product.status === "ATIVO"
+                            ? "Desativar"
+                            : "Ativar"}
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(null);
+                            setDeleteConfirm(product.id);
+                          }}
+                          className="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+                        >
+                          Remover
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+                <ProductStatusBadge status={product.status} />
+                <span className="text-sm text-gray-500">
+                  Estoque: <strong className="font-medium text-gray-700">{product.stock}</strong>
+                </span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white md:block">
         <table className="w-full min-w-[700px] text-left text-sm">
           <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
             <tr>
