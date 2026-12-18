@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import { OrderCard } from "@/components/orders/order-card";
 import { Header } from "@/components/layout/header";
+import { BackToStoreLink } from "@/components/layout/back-to-store-link";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/features/catalog/components/pagination";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -28,6 +29,7 @@ export default function OrdersPage() {
         <div className="min-h-screen bg-background">
           <Header />
           <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+            <BackToStoreLink />
             <OrdersSkeleton />
           </main>
         </div>
@@ -59,6 +61,7 @@ function OrdersPageContent() {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+          <BackToStoreLink />
           <OrdersSkeleton />
         </main>
       </div>
@@ -73,6 +76,7 @@ function OrdersPageContent() {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+      <BackToStoreLink />
         <p className="eyebrow text-muted-foreground">Sua conta</p>
         <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">
           Meus pedidos

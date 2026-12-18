@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { AddressSelector } from "@/components/checkout/address-selector";
 import { CheckoutItemsSummary } from "@/components/checkout/checkout-items-summary";
 import { WhatsAppMessageEditor } from "@/components/checkout/whatsapp-message-editor";
+import { BackToStoreLink } from "@/components/layout/back-to-store-link";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -19,7 +20,7 @@ import { useAddresses } from "@/features/address/hooks/use-addresses";
 import { useProfile } from "@/features/profile/hooks/use-profile";
 
 function CheckoutSkeleton() {
-  return <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12"><div className="h-7 w-64 animate-pulse bg-muted" /><div className="mt-10 h-48 animate-pulse bg-muted" /><div className="mt-6 h-36 animate-pulse bg-muted" /></main>;
+  return <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12"><BackToStoreLink /><div className="h-7 w-64 animate-pulse bg-muted" /><div className="mt-10 h-48 animate-pulse bg-muted" /><div className="mt-6 h-36 animate-pulse bg-muted" /></main>;
 }
 
 export default function CheckoutPage() {
@@ -60,8 +61,8 @@ export default function CheckoutPage() {
 
   if (authLoading || carts.isLoading || profile.isLoading || addresses.isLoading) return <div className="min-h-screen bg-background"><Header /><CheckoutSkeleton /></div>;
   if (!isAuthenticated || !accessToken) return null;
-  if (carts.isError || profile.isError || addresses.isError) return <div className="min-h-screen bg-background"><Header /><main className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4 py-24 text-center md:px-8"><h1 className="font-display text-2xl font-semibold">Não foi possível preparar seu pedido</h1><p className="text-sm text-muted-foreground">Tente carregar o checkout novamente.</p><Button variant="secondary" onClick={() => { void carts.refetch(); void profile.refetch(); void addresses.refetch(); }}>Tentar novamente</Button></main></div>;
-  if (!cart) return <div className="min-h-screen bg-background"><Header /><main className="mx-auto max-w-3xl px-4 py-12 text-center md:px-8"><h1 className="font-display text-2xl font-semibold">Carrinho não encontrado</h1><p className="mt-2 text-sm text-muted-foreground">Ele pode já ter sido finalizado em outra aba.</p><Button className="mt-6" onClick={() => router.push("/carrinho")}>Voltar para meus carrinhos</Button></main></div>;
+  if (carts.isError || profile.isError || addresses.isError) return <div className="min-h-screen bg-background"><Header /><main className="mx-auto flex max-w-3xl flex-col items-center gap-3 px-4 py-24 text-center md:px-8"><BackToStoreLink /><h1 className="font-display text-2xl font-semibold">Não foi possível preparar seu pedido</h1><p className="text-sm text-muted-foreground">Tente carregar o checkout novamente.</p><Button variant="secondary" onClick={() => { void carts.refetch(); void profile.refetch(); void addresses.refetch(); }}>Tentar novamente</Button></main></div>;
+  if (!cart) return <div className="min-h-screen bg-background"><Header /><main className="mx-auto max-w-3xl px-4 py-12 text-center md:px-8"><BackToStoreLink /><h1 className="font-display text-2xl font-semibold">Carrinho não encontrado</h1><p className="mt-2 text-sm text-muted-foreground">Ele pode já ter sido finalizado em outra aba.</p><Button className="mt-6" onClick={() => router.push("/carrinho")}>Voltar para meus carrinhos</Button></main></div>;
 
-  return <div className="min-h-screen bg-background"><Header /><main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12"><Link href="/carrinho" className="text-sm text-muted-foreground hover:text-foreground">← Voltar para meus carrinhos</Link><p className="eyebrow mt-8 text-muted-foreground">{cart.store.name}</p><h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">Finalizar pedido</h1><p className="mt-2 text-sm text-muted-foreground">Revise os itens e envie sua solicitação diretamente para a loja.</p><div className="mt-10 flex flex-col gap-10 border border-border p-5 md:p-7"><CheckoutItemsSummary items={cart.cart_items} /><AddressSelector addresses={addressList} selectedAddressId={effectiveAddressId} onSelect={(addressId) => { setSelectedAddressId(addressId); setHasEditedMessage(false); }} /><WhatsAppMessageEditor message={hasEditedMessage ? message : generatedMessage} onMessageChange={(nextMessage) => { setMessage(nextMessage); setHasEditedMessage(true); }} onSubmit={() => void handleSubmit()} isSubmitting={createOrder.isPending} /></div></main></div>;
+  return <div className="min-h-screen bg-background"><Header /><main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12"><BackToStoreLink /><Link href="/carrinho" className="text-sm text-muted-foreground hover:text-foreground">← Voltar para meus carrinhos</Link><p className="eyebrow mt-8 text-muted-foreground">{cart.store.name}</p><h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">Finalizar pedido</h1><p className="mt-2 text-sm text-muted-foreground">Revise os itens e envie sua solicitação diretamente para a loja.</p><div className="mt-10 flex flex-col gap-10 border border-border p-5 md:p-7"><CheckoutItemsSummary items={cart.cart_items} /><AddressSelector addresses={addressList} selectedAddressId={effectiveAddressId} onSelect={(addressId) => { setSelectedAddressId(addressId); setHasEditedMessage(false); }} /><WhatsAppMessageEditor message={hasEditedMessage ? message : generatedMessage} onMessageChange={(nextMessage) => { setMessage(nextMessage); setHasEditedMessage(true); }} onSubmit={() => void handleSubmit()} isSubmitting={createOrder.isPending} /></div></main></div>;
 }

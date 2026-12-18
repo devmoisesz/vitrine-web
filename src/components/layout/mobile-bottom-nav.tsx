@@ -15,8 +15,11 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { isAdminRole } from "@/lib/roles";
-
-const LAST_STORE_KEY = "ultimaLojaVitrine";
+import {
+  getSavedStoreProductsPath,
+  getStoreProductsPath,
+  LAST_STORE_KEY,
+} from "@/lib/store-navigation";
 
 const moreLinks = [
   {
@@ -30,18 +33,6 @@ const moreLinks = [
 
 function isWithinPath(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
-}
-
-function getStoreProductsPath(pathname: string) {
-  const match = pathname.match(/^\/loja\/([a-zA-Z0-9_-]+)(?:\/produtos)?\/?$/);
-  return match ? `/loja/${match[1]}/produtos` : null;
-}
-
-function getSavedStoreProductsPath() {
-  const savedPath = window.localStorage.getItem(LAST_STORE_KEY);
-  return savedPath && /^\/loja\/[a-zA-Z0-9_-]+\/produtos$/.test(savedPath)
-    ? savedPath
-    : null;
 }
 
 export function MobileBottomNav() {

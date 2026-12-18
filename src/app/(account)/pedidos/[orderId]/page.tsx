@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { OrderItemRow } from "@/components/orders/order-item-row";
 import { OrderSummary } from "@/components/orders/order-summary";
 import { Header } from "@/components/layout/header";
+import { BackToStoreLink } from "@/components/layout/back-to-store-link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useOrder } from "@/features/orders/hooks/use-order";
 
@@ -40,6 +41,7 @@ export default function OrderDetailPage({
       <div className="min-h-screen bg-background">
         <Header />
         <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12">
+          <BackToStoreLink />
           <OrderDetailSkeleton />
         </main>
       </div>
@@ -52,6 +54,7 @@ export default function OrderDetailPage({
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12">
+      <BackToStoreLink />
         <Link href="/pedidos" className="text-sm text-muted-foreground underline underline-offset-4">
           Voltar para meus pedidos
         </Link>

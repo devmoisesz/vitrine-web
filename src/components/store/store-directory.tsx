@@ -14,7 +14,7 @@ import { useSegments } from "@/features/store/hooks/use-segments";
 import { readStoreFilters, storeDiscoveryHref } from "@/lib/store-discovery";
 
 export function StoreDirectory() {
-  return <Suspense fallback={<><Header exploration /><main className="mx-auto max-w-[1400px] px-4 py-12" role="status">Carregando lojas…</main></>}><DirectoryContent /></Suspense>;
+  return <Suspense fallback={<><Header /><main className="mx-auto max-w-[1400px] px-4 py-12" role="status">Carregando lojas…</main></>}><DirectoryContent /></Suspense>;
 }
 
 function DirectoryContent() {
@@ -34,7 +34,7 @@ function DirectoryContent() {
   }
 
   return <div className="flex min-h-screen flex-col bg-background">
-    <Header exploration />
+    <Header />
     <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 md:px-8 md:py-12">
       <section className="max-w-2xl">
         <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">Explorar lojas</h1>

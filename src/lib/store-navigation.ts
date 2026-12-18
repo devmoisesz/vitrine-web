@@ -1,0 +1,15 @@
+export const LAST_STORE_KEY = "ultimaLojaVitrine";
+
+export function getStoreProductsPath(pathname: string) {
+  const match = pathname.match(/^\/loja\/([a-zA-Z0-9_-]+)(?:\/produtos)?\/?$/);
+  return match ? `/loja/${match[1]}/produtos` : null;
+}
+
+export function getSavedStoreProductsPath() {
+  if (typeof window === "undefined") return null;
+
+  const savedPath = window.localStorage.getItem(LAST_STORE_KEY);
+  return savedPath && /^\/loja\/[a-zA-Z0-9_-]+\/produtos$/.test(savedPath)
+    ? savedPath
+    : null;
+}

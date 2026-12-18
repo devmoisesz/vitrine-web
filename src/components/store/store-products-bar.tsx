@@ -25,7 +25,7 @@ export function StoreProductsBar({
               fill
               unoptimized
               sizes="100vw"
-              className="object-contain md:object-cover"
+              className="object-cover"
             />
           )}
         </div>

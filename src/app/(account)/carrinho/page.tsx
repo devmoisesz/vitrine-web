@@ -6,6 +6,7 @@ import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { Header } from "@/components/layout/header";
+import { BackToStoreLink } from "@/components/layout/back-to-store-link";
 import { StoreCartCard } from "@/components/cart/store-cart-card";
 import { listCarts } from "@/features/cart/api/cart";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -43,6 +44,7 @@ export default function CartPage() {
       <div className="min-h-screen bg-background">
         <Suspense fallback={null}><Header /></Suspense>
         <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+          <BackToStoreLink />
           <div className="h-6 w-40 animate-pulse bg-muted" />
           <div className="mt-10 flex flex-col gap-4">
             {Array.from({ length: 2 }).map((_, index) => (
@@ -64,6 +66,7 @@ export default function CartPage() {
       <Suspense fallback={null}><Header /></Suspense>
 
       <main className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+        <BackToStoreLink />
         <p className="eyebrow text-muted-foreground">Suas sacolas</p>
         <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">
           Meus carrinhos

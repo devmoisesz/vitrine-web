@@ -5,21 +5,23 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClipboardList, Search, ShoppingCart } from "lucide-react";
 
-function MobileStoreHeaderContent({
-  slug,
+function MobilePlatformHeaderContent({
+  storeSlug,
   storeName,
 }: {
-  slug: string;
-  storeName: string;
+  storeSlug?: string;
+  storeName?: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchValue = searchParams.get("name") ?? "";
-  const basePath = `/loja/${encodeURIComponent(slug)}/produtos`;
+  const basePath = storeSlug ? `/loja/${encodeURIComponent(storeSlug)}/produtos` : "/lojas";
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const params = new URLSearchParams(searchParams.toString());
+    const params = storeSlug
+      ? new URLSearchParams(searchParams.toString())
+      : new URLSearchParams();
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") ?? "").trim();
 
@@ -27,12 +29,14 @@ function MobileStoreHeaderContent({
     else params.delete("name");
     params.delete("page");
 
-    router.push(`${basePath}${params.size ? `?${params}` : ""}#catalogo`, {
+    router.push(`${basePath}${params.size ? `?${params}` : ""}${storeSlug ? "#catalogo" : ""}`, {
       scroll: false,
     });
   }
 
-  const searchLabel = `Buscar em ${storeName || "loja"}`;
+  const searchLabel = storeSlug
+    ? `Buscar em ${storeName || "loja"}`
+    : "Buscar lojas";
 
   return (
     <header className="sticky top-0 z-40 bg-black px-3 py-2 md:hidden">
@@ -73,16 +77,16 @@ function MobileStoreHeaderContent({
   );
 }
 
-export function StorefrontMobileHeader({
-  slug,
+export function MobilePlatformHeader({
+  storeSlug,
   storeName,
 }: {
-  slug: string;
-  storeName: string;
+  storeSlug?: string;
+  storeName?: string;
 }) {
   return (
     <Suspense fallback={null}>
-      <MobileStoreHeaderContent slug={slug} storeName={storeName} />
+      <MobilePlatformHeaderContent storeSlug={storeSlug} storeName={storeName} />
     </Suspense>
   );
 }

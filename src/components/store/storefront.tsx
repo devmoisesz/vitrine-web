@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { StoreAddress } from "./store-address";
 import { StoreProductsBar } from "./store-products-bar";
 import { StoreCatalog } from "./store-catalog";
-import { StorefrontMobileHeader } from "./storefront-mobile-header";
 import { useStoreProfile } from "@/features/store/hooks/use-store-profile";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { translateDeliveryMethod, translatePaymentMethod } from "@/features/checkout/lib/build-whatsapp-message";
@@ -32,7 +31,7 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
 
   return (
     <div className="relative min-h-screen bg-background">
-      <Header storeSlug={slug} storefrontPlatformBar />
+      <Header storeSlug={slug} storeName={store?.name} />
       {profile.isLoading ? (
         <main
           id="conteudo"
@@ -59,7 +58,6 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
         <>
           {catalogOnly && (
             <>
-              <StorefrontMobileHeader slug={slug} storeName={store.name} />
               <StoreProductsBar store={store} slug={slug} marketplace />
             </>
           )}
