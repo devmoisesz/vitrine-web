@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body
-        className={`${bodoniModa.variable} ${inter.variable} ${lato.variable} font-sans antialiased pb-20 md:pb-0`}
+        className={`${bodoniModa.variable} ${inter.variable} ${lato.variable} font-sans antialiased pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0`}
       >
         <Providers>
           {children}

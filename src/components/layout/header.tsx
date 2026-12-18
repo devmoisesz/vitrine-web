@@ -6,22 +6,20 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Menu } from "@base-ui/react/menu";
 import {
   ClipboardList,
-  LogOut,
   Search,
   ShoppingBag,
   UserRound,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import whiteLogo from "../../../img/vitrine-web-white.png";
-import { logout } from "@/features/auth/api/authenticate";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useCartCount } from "@/features/cart/hooks/use-cart-count";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 import { authHref } from "@/lib/login-destination";
 import { MobilePlatformHeader } from "./mobile-platform-header";
+import { ProfileMenu } from "./profile-menu";
 
 function HeaderContent({
   storeSlug,
@@ -89,16 +87,6 @@ function HeaderContent({
       const query = params.toString();
       router.push(query ? `${searchBasePath}?${query}` : searchBasePath);
     }, 400);
-  }
-
-  async function handleLogout() {
-    try {
-      await logout();
-      router.push("/");
-      router.refresh();
-    } catch {
-      toast.error("Não foi possível encerrar sua sessão. Tente novamente.");
-    }
   }
 
   return (
@@ -235,66 +223,16 @@ function HeaderContent({
                 className="h-10 w-20 animate-pulse rounded-md bg-white/10"
               />
             ) : isAuthenticated ? (
-              <Menu.Root modal={false}>
-                <Menu.Trigger
-                  aria-label="Abrir menu da conta"
-                  className="flex min-h-10 items-center gap-2 rounded-md border border-white/30 px-2.5 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3 sm:text-sm"
-                >
-                  <UserRound aria-hidden="true" className="size-4 shrink-0" />
-                  <span>Perfil</span>
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner
-                    side="bottom"
-                    align="end"
-                    sideOffset={8}
-                    className="z-[60]"
-                  >
-                    <Menu.Popup className="min-w-52 rounded-xl border border-gray-200 bg-white p-1 text-gray-900 shadow-lg outline-none">
-                      {dashboard && (
-                        <Menu.Item
-                          onClick={() => router.push(dashboard.href)}
-                          className="cursor-pointer rounded-lg px-3 py-2 text-sm outline-none hover:bg-gray-100 data-[highlighted]:bg-gray-100"
-                        >
-                          {dashboard.label}
-                        </Menu.Item>
-                      )}
-                      <Menu.Item
-                        onClick={() => router.push("/perfil")}
-                        className="cursor-pointer rounded-lg px-3 py-2 text-sm outline-none hover:bg-gray-100 data-[highlighted]:bg-gray-100"
-                      >
-                        Meu perfil
-                      </Menu.Item>
-                      <Menu.Item
-                        onClick={() => router.push("/pedidos")}
-                        className="cursor-pointer rounded-lg px-3 py-2 text-sm outline-none hover:bg-gray-100 data-[highlighted]:bg-gray-100"
-                      >
-                        Meus pedidos
-                      </Menu.Item>
-                      <Menu.Item
-                        onClick={() => router.push("/carrinho")}
-                        className="cursor-pointer rounded-lg px-3 py-2 text-sm outline-none hover:bg-gray-100 data-[highlighted]:bg-gray-100"
-                      >
-                        Meus carrinhos
-                      </Menu.Item>
-                      <Menu.Item
-                        onClick={() => router.push("/enderecos")}
-                        className="cursor-pointer rounded-lg px-3 py-2 text-sm outline-none hover:bg-gray-100 data-[highlighted]:bg-gray-100"
-                      >
-                        Meus endereços
-                      </Menu.Item>
-                      <Menu.Separator className="my-1 h-px bg-gray-200" />
-                      <Menu.Item
-                        onClick={() => void handleLogout()}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-700 outline-none hover:bg-red-50 data-[highlighted]:bg-red-50"
-                      >
-                        <LogOut aria-hidden="true" className="size-4" />
-                        Sair
-                      </Menu.Item>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
+              <ProfileMenu
+                triggerAriaLabel="Abrir menu da conta"
+                triggerClassName="flex min-h-10 items-center gap-2 rounded-md border border-white/30 px-2.5 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3 sm:text-sm"
+                triggerContent={
+                  <>
+                    <UserRound aria-hidden="true" className="size-4 shrink-0" />
+                    <span>Perfil</span>
+                  </>
+                }
+              />
             ) : (
               <>
                 <Link

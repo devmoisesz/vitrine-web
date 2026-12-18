@@ -1,26 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Building2,
   ChevronRight,
+  ClipboardList,
   Headset,
-  House,
   MoreHorizontal,
-  Settings,
+  ShieldCheck,
+  ShoppingBag,
   Store,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
-import {
-  getSavedStoreProductsPath,
-  getStoreProductsPath,
-  LAST_STORE_KEY,
-} from "@/lib/store-navigation";
+import { getStoreProductsPath, LAST_STORE_KEY } from "@/lib/store-navigation";
+import { ProfileMenu } from "./profile-menu";
 
 const moreLinks = [
   {
@@ -38,7 +36,6 @@ function isWithinPath(pathname: string, route: string) {
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const router = useRouter();
   const { role, isLoading, isAuthenticated } = useAuth();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
@@ -47,23 +44,18 @@ export function MobileBottomNav() {
 
   const isAdmin = !isLoading && isAdminRole(role);
   const isMerchant = !isLoading && isCollaboratorRole(role);
-  const isHomeActive = pathname === "/" || pathname.startsWith("/loja/");
   const isSettingsActive =
     isWithinPath(pathname, "/painel") || isWithinPath(pathname, "/admin");
-  const isProfileActive = [
-    "/perfil",
-    "/pedidos",
-    "/enderecos",
-    "/carrinho",
-    "/carrinhos",
-  ].some((route) => isWithinPath(pathname, route));
+  const isProfileActive = ["/perfil", "/enderecos"].some((route) =>
+    isWithinPath(pathname, route),
+  );
+  const isCartActive = ["/carrinho", "/carrinhos"].some((route) =>
+    isWithinPath(pathname, route),
+  );
+  const isOrdersActive = isWithinPath(pathname, "/pedidos");
   const isMoreActive = ["/lojas", "/sobre", "/contato"].some((route) =>
     isWithinPath(pathname, route),
   );
-
-  useEffect(() => {
-    if (isLoading || isAuthenticated) setIsMoreOpen(false);
-  }, [isAuthenticated, isLoading]);
 
   useEffect(() => {
     const currentStorePath = getStoreProductsPath(pathname);
@@ -122,56 +114,64 @@ export function MobileBottomNav() {
       active ? "font-semibold text-black" : "text-gray-600"
     }`;
 
-  function navigateHome(event: MouseEvent<HTMLAnchorElement>) {
-    event.preventDefault();
-    const currentStorePath = getStoreProductsPath(pathname);
-    if (currentStorePath) {
-      window.localStorage.setItem(LAST_STORE_KEY, currentStorePath);
-    }
-    router.push(
-      currentStorePath ?? getSavedStoreProductsPath() ?? "/lojas",
-    );
-  }
-
   return (
     <>
       <nav
         aria-label="Navegação inferior"
         className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <Link
-          href="/lojas"
-          onClick={navigateHome}
-          aria-current={isHomeActive ? "page" : undefined}
-          className={itemClass(isHomeActive)}
-        >
-          <House aria-hidden="true" className="size-5" />
-          <span className="text-[11px]">Início</span>
-        </Link>
-        {isAdmin && (
-          <Link
-            href="/admin"
-            aria-current={isSettingsActive ? "page" : undefined}
-            className={itemClass(isSettingsActive)}
-          >
-            <Settings aria-hidden="true" className="size-5" />
-            <span className="text-[11px]">Configurações</span>
-          </Link>
+        {isAuthenticated && (
+          <>
+            <ProfileMenu
+              triggerAriaLabel="Abrir menu da conta"
+              ariaCurrent={isProfileActive ? "page" : undefined}
+              triggerClassName={itemClass(isProfileActive)}
+              side="top"
+              triggerContent={
+                <>
+                  <UserRound aria-hidden="true" className="size-5" />
+                  <span className="text-[11px]">Perfil</span>
+                </>
+              }
+            />
+            <Link
+              href="/carrinho"
+              aria-current={isCartActive ? "page" : undefined}
+              className={itemClass(isCartActive)}
+            >
+              <ShoppingBag aria-hidden="true" className="size-5" />
+              <span className="text-[11px]">Carrinho</span>
+            </Link>
+            <Link
+              href="/pedidos"
+              aria-current={isOrdersActive ? "page" : undefined}
+              className={itemClass(isOrdersActive)}
+            >
+              <ClipboardList aria-hidden="true" className="size-5" />
+              <span className="text-[11px]">Suas compras</span>
+            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                aria-current={isSettingsActive ? "page" : undefined}
+                className={itemClass(isSettingsActive)}
+              >
+                <ShieldCheck aria-hidden="true" className="size-5" />
+                <span className="text-[11px]">Painel</span>
+              </Link>
+            )}
+            {isMerchant && !isAdmin && (
+              <Link
+                href="/painel"
+                aria-current={isSettingsActive ? "page" : undefined}
+                className={itemClass(isSettingsActive)}
+              >
+                <Store aria-hidden="true" className="size-5" />
+                <span className="text-[11px]">Dashboard</span>
+              </Link>
+            )}
+          </>
         )}
-        {isMerchant && !isAdmin && (
-          <Link href="/painel" aria-current={isSettingsActive ? "page" : undefined} className={itemClass(isSettingsActive)}>
-            <Store aria-hidden="true" className="size-5" />
-            <span className="text-[11px]">Dashboard</span>
-          </Link>
-        )}
-        {isAuthenticated && <Link
-          href="/perfil"
-          aria-current={isProfileActive ? "page" : undefined}
-          className={itemClass(isProfileActive)}
-        >
-          <UserRound aria-hidden="true" className="size-5" />
-          <span className="text-[11px]">Perfil</span>
-        </Link>}
         {!isLoading && !isAuthenticated && (
           <button
             type="button"
