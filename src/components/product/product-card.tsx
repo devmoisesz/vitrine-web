@@ -43,8 +43,13 @@ export function ProductCard({ product, variant = "default" }: ProductCardProps) 
     }
 
     addToCart({ productId: product.id, accessToken: accessToken! }, {
-      onSuccess: () => toast.success("Adicionado ao carrinho desta loja."),
-      onError: (error) => toast.error(error.message || "Não foi possível adicionar o produto."),
+      onSuccess: ({ productAlreadyInCart }) => toast.success(
+        productAlreadyInCart
+          ? "Quantidade do produto atualizada no carrinho!"
+          : "Produto adicionado ao carrinho com sucesso!",
+        { duration: 5000 },
+      ),
+      onError: (error) => toast.error(error.message || "Não foi possível adicionar o produto ao carrinho.", { duration: 5000 }),
     });
   }
 

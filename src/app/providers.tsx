@@ -14,7 +14,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>{children}</AuthProvider>
-      <Toaster position="top-center" richColors />
+      <Toaster position="bottom-center" richColors toastOptions={{ duration: 5000 }} />
     </QueryClientProvider>
   );
 }

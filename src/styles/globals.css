@@ -66,3 +66,13 @@
     animation: storefront-sheet-enter 220ms ease-out both;
   }
 }
+
+[data-sonner-toaster][data-y-position="bottom"] {
+  bottom: 1.5rem !important;
+}
+
+@media (max-width: 767px) {
+  [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}

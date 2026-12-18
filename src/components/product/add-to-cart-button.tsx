@@ -14,7 +14,7 @@ interface AddToCartButtonProps {
   size: string | null;
   requiresSize: boolean;
   outOfStock: boolean;
-  onSuccess: () => void;
+  onSuccess: (productAlreadyInCart: boolean) => void;
   onError: (message: string) => void;
 }
 
@@ -31,7 +31,10 @@ export function AddToCartButton({ productId, quantity, size, requiresSize, outOf
     }
     addToCart.mutate(
       { productId, accessToken, quantity, ...(size ? { size } : {}) },
-      { onSuccess, onError: (error) => onError(error instanceof Error ? error.message : "Não foi possível adicionar o produto ao carrinho.") },
+      {
+        onSuccess: ({ productAlreadyInCart }) => onSuccess(productAlreadyInCart),
+        onError: (error) => onError(error instanceof Error ? error.message : "Não foi possível adicionar o produto ao carrinho."),
+      },
     );
   }
 
