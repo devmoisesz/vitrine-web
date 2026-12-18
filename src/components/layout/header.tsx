@@ -172,7 +172,7 @@ function HeaderContent({
                 <Search className="size-5" />
               )}
             </button>
-            <Link
+            {isAuthenticated && <Link
               href="/pedidos"
               className="flex min-h-10 items-center gap-2 rounded-md border border-white/30 px-2.5 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3 sm:text-sm"
             >
@@ -182,8 +182,8 @@ function HeaderContent({
               />
               <span className="md:hidden">Minhas compras</span>
               <span className="hidden md:inline">Suas compras</span>
-            </Link>
-            <Link
+            </Link>}
+            {isAuthenticated && <Link
               href="/carrinho"
               aria-label={`Carrinho${cartCount ? `, ${cartCount} itens` : ""}`}
               className="relative flex size-10 shrink-0 items-center justify-center rounded-md border border-white/30 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:w-auto md:gap-2 md:px-3 md:text-sm md:font-medium"
@@ -195,7 +195,7 @@ function HeaderContent({
                   {cartCount}
                 </span>
               )}
-            </Link>
+            </Link>}
             {isAuthLoading ? (
               <span
                 aria-label="Carregando conta"
@@ -263,12 +263,16 @@ function HeaderContent({
                 </Menu.Portal>
               </Menu.Root>
             ) : (
-              <Link
-                href={authHref("/login", returnTo)}
-                className="flex min-h-10 items-center rounded-md border border-white/30 px-3 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm"
-              >
-                Entrar
-              </Link>
+              <>
+                <Link
+                  href={authHref("/login", returnTo)}
+                  className="flex min-h-10 items-center rounded-md border border-white/30 px-3 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm"
+                >Entrar</Link>
+                <Link
+                  href={authHref("/cadastro", returnTo)}
+                  className="flex min-h-10 items-center rounded-md bg-white px-3 text-xs font-medium text-black transition-colors hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm"
+                >Cadastrar-se</Link>
+              </>
             )}
           </div>
         </div>

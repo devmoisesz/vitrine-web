@@ -11,10 +11,11 @@ import {
   House,
   MoreHorizontal,
   Settings,
+  Store,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { isAdminRole } from "@/lib/roles";
+import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 import {
   getSavedStoreProductsPath,
   getStoreProductsPath,
@@ -38,12 +39,13 @@ function isWithinPath(pathname: string, route: string) {
 export function MobileBottomNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, isLoading } = useAuth();
+  const { role, isLoading, isAuthenticated } = useAuth();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const firstDrawerLinkRef = useRef<HTMLAnchorElement>(null);
 
   const isAdmin = !isLoading && isAdminRole(role);
+  const isMerchant = !isLoading && isCollaboratorRole(role);
   const isHomeActive = pathname === "/" || pathname.startsWith("/loja/");
   const isSettingsActive =
     isWithinPath(pathname, "/painel") || isWithinPath(pathname, "/admin");
@@ -124,14 +126,20 @@ export function MobileBottomNav() {
             <span className="text-[11px]">Configurações</span>
           </Link>
         )}
-        <Link
+        {isMerchant && !isAdmin && (
+          <Link href="/painel" aria-current={isSettingsActive ? "page" : undefined} className={itemClass(isSettingsActive)}>
+            <Store aria-hidden="true" className="size-5" />
+            <span className="text-[11px]">Dashboard</span>
+          </Link>
+        )}
+        {isAuthenticated && <Link
           href="/perfil"
           aria-current={isProfileActive ? "page" : undefined}
           className={itemClass(isProfileActive)}
         >
           <UserRound aria-hidden="true" className="size-5" />
           <span className="text-[11px]">Perfil</span>
-        </Link>
+        </Link>}
         <button
           type="button"
           ref={moreButtonRef}

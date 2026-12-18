@@ -2,8 +2,10 @@
 
 import { Suspense, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ClipboardList, Search, ShoppingCart } from "lucide-react";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { authHref } from "@/lib/login-destination";
 
 function MobilePlatformHeaderContent({
   storeSlug,
@@ -13,8 +15,11 @@ function MobilePlatformHeaderContent({
   storeName?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchValue = searchParams.get("name") ?? "";
+  const { isAuthenticated, isLoading } = useAuth();
+  const returnTo = pathname + (searchParams.size ? `?${searchParams}` : "");
   const basePath = storeSlug ? `/loja/${encodeURIComponent(storeSlug)}/produtos` : "/lojas";
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -58,6 +63,7 @@ function MobilePlatformHeaderContent({
             />
           </div>
         </form>
+        {isAuthenticated ? <>
         <Link
           href="/carrinho"
           aria-label="Carrinho de compras"
@@ -72,6 +78,10 @@ function MobilePlatformHeaderContent({
           <ClipboardList aria-hidden="true" className="size-4" />
           <span>Minhas compras</span>
         </Link>
+        </> : !isLoading ? <div className="flex shrink-0 items-center gap-1.5">
+          <Link href={authHref("/login", returnTo)} className="rounded-md border border-white/60 px-2 py-2 text-[11px] font-medium text-white">Entrar</Link>
+          <Link href={authHref("/cadastro", returnTo)} className="rounded-md bg-white px-2 py-2 text-[11px] font-medium text-black">Cadastrar-se</Link>
+        </div> : null}
       </div>
     </header>
   );
