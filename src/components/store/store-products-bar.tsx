@@ -16,31 +16,27 @@ export function StoreProductsBar({
 }) {
   if (marketplace) {
     return (
-      <div data-slot="store-products-bar" className="relative mb-12 w-full md:left-1/2 md:mb-20 md:w-screen md:-translate-x-1/2 lg:mb-24">
-        <div className="relative aspect-[4/1] min-h-36 w-full overflow-hidden bg-black">
+      <div data-slot="store-products-bar" className="relative mx-auto mb-20 w-full max-w-[1200px] px-6 md:mb-24 md:px-8">
+        <div className="relative aspect-[4/1] w-full overflow-hidden bg-gray-100">
           {store.banner_url && (
             <Image
               src={store.banner_url}
               alt={`Capa da ${store.name}`}
               fill
               unoptimized
-              sizes="100vw"
-              className="object-cover"
+              sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1200px) calc(100vw - 64px), 1136px"
+              className="object-contain"
             />
           )}
         </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-black/40 to-transparent md:hidden"
-        />
-        <div className="absolute bottom-0 left-4 flex size-24 translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gray-100 text-xl font-semibold text-gray-800 md:left-8 md:size-36 md:border-[6px] md:shadow-lg lg:size-40">
+        <div className="absolute bottom-0 left-[calc(1.5rem+5%)] z-20 flex size-28 translate-y-1/2 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-gray-100 text-xl font-semibold text-gray-800 md:left-[calc(2rem+5%)] md:size-36 md:border-[6px] md:shadow-lg">
           {store.logo_url ? (
             <Image
               src={store.logo_url}
               alt={`Logo da ${store.name}`}
               fill
               unoptimized
-              sizes="160px"
+              sizes="(max-width: 767px) 112px, 144px"
               className="object-cover"
             />
           ) : (
