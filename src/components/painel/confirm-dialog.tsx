@@ -13,6 +13,7 @@ interface ConfirmDialogProps {
   onCancel: () => void;
   /** Se true, o botão de confirmar fica vermelho */
   destructive?: boolean;
+  className?: string;
 }
 
 export function ConfirmDialog({
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   destructive,
+  className,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -48,7 +50,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-0 shadow-xl backdrop:bg-black/30 backdrop:backdrop-blur-sm open:flex open:flex-col"
+      className={`w-full max-w-sm rounded-xl border border-gray-200 bg-white p-0 shadow-xl backdrop:bg-black/30 backdrop:backdrop-blur-sm open:flex open:flex-col ${className ?? ""}`}
       onClick={(e) => {
         if (e.target === dialogRef.current) onCancel();
       }}

@@ -119,6 +119,7 @@ export function ProductsTable({
         confirmLabel="Remover"
         cancelLabel="Cancelar"
         destructive
+        className="!fixed !inset-0 !m-auto !z-[1000] !w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
         onConfirm={() => deleteConfirm && handleDelete(deleteConfirm)}
         onCancel={() => setDeleteConfirm(null)}
       >
