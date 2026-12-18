@@ -147,7 +147,7 @@ function HeaderContent({
             >
               Contato
             </Link>
-            {pathname !== "/" && <>
+            {pathname !== "/" && pathname !== "/lojas" && <>
             <div
               className={`hidden items-center overflow-hidden border-b border-white/40 transition-[width] duration-200 md:flex ${
                 isSearchOpen ? "w-24 lg:w-40 xl:w-56" : "w-0 border-transparent"
