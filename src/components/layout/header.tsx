@@ -202,7 +202,7 @@ function HeaderContent({
                 className="hidden size-4 shrink-0 md:block"
               />
               <span className="md:hidden">Minhas compras</span>
-              <span className="hidden md:inline">Suas compras</span>
+              <span className="hidden md:inline">Pedidos</span>
             </Link>}
             {isAuthenticated && <Link
               href="/carrinho"

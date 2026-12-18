@@ -159,7 +159,7 @@ export function MobileBottomNav() {
               className={itemClass(isCartActive)}
             >
               <ShoppingBag aria-hidden="true" className="size-5" />
-              <span className="text-[11px]">Carrinho</span>
+              <span className="text-[11px]">Carrinhos</span>
             </Link>
             {!isMerchant && (
               <Link
@@ -168,7 +168,7 @@ export function MobileBottomNav() {
                 className={itemClass(isOrdersActive)}
               >
                 <ClipboardList aria-hidden="true" className="size-5" />
-                <span className="text-[11px]">Suas compras</span>
+                <span className="text-[11px]">Pedidos</span>
               </Link>
             )}
             {isAdmin && (
