@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { ClipboardList, ShoppingCart } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { StoreAddress } from "./store-address";
@@ -10,6 +11,55 @@ import { StoreCatalog } from "./store-catalog";
 import { useStoreProfile } from "@/features/store/hooks/use-store-profile";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { translateDeliveryMethod, translatePaymentMethod } from "@/features/checkout/lib/build-whatsapp-message";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { authHref } from "@/lib/login-destination";
+import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
+
+function StorefrontMobileActions({ slug }: { slug: string }) {
+  const { isAuthenticated, isLoading, role } = useAuth();
+  const dashboard = isAdminRole(role)
+    ? { href: "/admin", label: "Painel do Admin" }
+    : isCollaboratorRole(role)
+      ? { href: "/painel", label: "Dashboard" }
+      : null;
+  const returnTo = `/loja/${encodeURIComponent(slug)}`;
+
+  return (
+    <nav
+      aria-label="Atalhos da loja"
+      className="mx-auto flex w-[92vw] max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:hidden"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
+        {isLoading ? (
+          <span className="h-9 w-28 animate-pulse rounded bg-muted" aria-label="Carregando navegação" />
+        ) : isAuthenticated ? (
+          <>
+            {dashboard && <Link href={dashboard.href} className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">{dashboard.label}</Link>}
+            <Link href="/pedidos" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
+              <ClipboardList aria-hidden="true" className="size-4" />
+              Minhas compras
+            </Link>
+            <Link href="/carrinho" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
+              <ShoppingCart aria-hidden="true" className="size-4" />
+              Carrinho
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link href="/sobre" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Entenda a Vitrine Web</Link>
+            <Link href="/contato" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Contato</Link>
+          </>
+        )}
+      </div>
+      {!isLoading && !isAuthenticated && (
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Link href={authHref("/login", returnTo)} className="min-h-9 rounded border border-border px-3 py-2 text-xs font-medium text-foreground">Entrar</Link>
+          <Link href={authHref("/cadastro", returnTo)} className="min-h-9 rounded bg-foreground px-3 py-2 text-xs font-medium text-background">Cadastrar-se</Link>
+        </div>
+      )}
+    </nav>
+  );
+}
 
 export function Storefront({ slug }: { slug: string }) {
   const profile = useStoreProfile(slug);
@@ -32,10 +82,11 @@ export function Storefront({ slug }: { slug: string }) {
   return (
     <div className="relative min-h-screen bg-background">
       <Header storeSlug={slug} storeName={store?.name} />
+      <StorefrontMobileActions slug={slug} />
       {profile.isLoading ? (
         <main
           id="conteudo"
-          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
+          className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
           <div role="status" aria-label="Carregando loja">
             <div className="aspect-[4/1] animate-pulse bg-muted" />
@@ -45,7 +96,7 @@ export function Storefront({ slug }: { slug: string }) {
       ) : profile.isError || !store ? (
         <main
           id="conteudo"
-          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
+          className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
           <div className="border border-dashed border-border p-10 text-center">
             <h1 className="font-display text-2xl font-semibold">{(profile.error as { status?: number })?.status === 404 ? "Loja não encontrada" : "Não foi possível carregar esta loja"}</h1>
@@ -57,7 +108,7 @@ export function Storefront({ slug }: { slug: string }) {
       ) : (
         <main
           id="conteudo"
-          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
+          className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
           <StoreProductsBar store={store} />
           <Suspense fallback={<p role="status">Carregando catálogo…</p>}>

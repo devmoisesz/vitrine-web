@@ -1,12 +1,14 @@
 "use client";
 
 import { Suspense, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ClipboardList, Search, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authHref } from "@/lib/login-destination";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
+import whiteLogo from "../../../img/vitrine-web-white.png";
 
 function MobilePlatformHeaderContent({
   storeSlug,
@@ -44,6 +46,30 @@ function MobilePlatformHeaderContent({
   const searchLabel = storeSlug
     ? `Buscar em ${storeName || "loja"}`
     : "Buscar lojas";
+
+  if (isStorefront) {
+    return (
+      <header
+        data-slot="mobile-store-platform-bar"
+        className="sticky top-0 z-40 flex h-[84px] items-center justify-center bg-black px-4 md:hidden"
+      >
+        <Link
+          href="/"
+          aria-label="Vitrine Web"
+          className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+        >
+          <Image
+            src={whiteLogo}
+            alt=""
+            width={960}
+            height={960}
+            priority
+            className="h-10 w-40 object-cover"
+          />
+        </Link>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-black px-3 py-2 md:hidden">

@@ -7,6 +7,7 @@ import { CategorySidebar } from "@/features/catalog/components/category-sidebar"
 import { Pagination } from "@/features/catalog/components/pagination";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { useStoreProducts } from "@/features/store/hooks/use-store-products";
+import { StoreSearchInput } from "./store-search-input";
 
 export function StoreCatalog({
   slug,
@@ -24,7 +25,18 @@ export function StoreCatalog({
   const products = useStoreProducts(slug, query);
   const hasFilters = Boolean(query.name || query.categoryId || query.subcategoryId);
   function clearFilters() { router.push(`${basePath}#catalogo`, { scroll: false }); }
+  function updateSearch(name: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (name) params.set("name", name);
+    else params.delete("name");
+    params.delete("page");
+    const search = params.toString();
+    router.push(`${basePath}${search ? `?${search}` : ""}#catalogo`, { scroll: false });
+  }
   return <section id="catalogo" aria-label="Catálogo de produtos da loja" className="scroll-mt-16 md:scroll-mt-24">
+    <div className="mb-6 max-w-2xl">
+      <StoreSearchInput key={query.name ?? ""} value={query.name ?? ""} onSearch={updateSearch} label="Buscar produtos nesta loja" />
+    </div>
     <div className="mb-6 md:hidden"><CategoryChips basePath={basePath} /></div>
     <div className="flex gap-10 md:gap-6 lg:gap-8">
       <aside className="hidden w-60 shrink-0 md:block md:w-44 lg:w-56 xl:w-60"><div className="sticky top-24"><CategorySidebar key={slug} basePath={basePath} /></div></aside>
