@@ -68,7 +68,7 @@ export function StoreProductHeader({ store }: { store: StoreSummary }) {
       style={logoColor ? { backgroundColor: logoColor.background } : undefined}
     >
       <Link
-        href={`/loja/${encodeURIComponent(store.slug)}/produtos`}
+        href={`/loja/${encodeURIComponent(store.slug)}`}
         aria-label="Voltar ao catálogo"
         className="z-10 flex min-h-12 min-w-12 max-w-[42%] items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-800 transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-2 sm:text-sm md:max-w-none md:px-3"
         style={logoColor ? { color: logoColor.foreground } : undefined}

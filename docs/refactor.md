@@ -128,18 +128,6 @@ Não centralizar a logo da loja dentro do header: ela deve ficar
 centralizada no conteúdo da página, abaixo/fora da área do cabeçalho,
 conforme a estrutura visual pretendida.
 
-## 5. Remover o texto "no Pix" junto aos preços
-
--   Remover a indicação textual **"no Pix"** exibida ao lado ou abaixo
-    dos preços dos produtos.
--   Manter os valores dos produtos, sua formatação monetária e a
-    hierarquia visual dos preços.
--   Não alterar os meios de pagamento cadastrados pela loja, nem remover
-    informações de pagamento de outras áreas em que sejam necessárias.
--   Verificar os componentes compartilhados de preço para evitar que a
-    indicação continue aparecendo em alguma listagem, card ou detalhe de
-    produto.
-
 ## 6. Remover a rota duplicada `/loja/:slug/produtos`
 
 Atualmente, `/loja/:slug` e `/loja/:slug/produtos` apresentam a mesma

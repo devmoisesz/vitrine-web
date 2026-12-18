@@ -20,7 +20,7 @@ function MobilePlatformHeaderContent({
   const searchValue = searchParams.get("name") ?? "";
   const { isAuthenticated, isLoading } = useAuth();
   const returnTo = pathname + (searchParams.size ? `?${searchParams}` : "");
-  const basePath = storeSlug ? `/loja/${encodeURIComponent(storeSlug)}/produtos` : "/lojas";
+  const basePath = storeSlug ? `/loja/${encodeURIComponent(storeSlug)}` : "/lojas";
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

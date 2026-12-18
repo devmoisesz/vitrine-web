@@ -65,7 +65,7 @@ export function StoreProductsBar({
           logoUrl={store.logo_url}
           storeName={store.name}
           compact
-          href={`/loja/${slug}/produtos`}
+          href={`/loja/${slug}`}
         />
       </div>
       <h1 className="mt-3 font-display text-2xl font-semibold">{store.name}</h1>

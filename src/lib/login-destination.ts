@@ -1,7 +1,7 @@
 import { isAdminRole, isCollaboratorRole, isOwnerRole, roleToDashboardPath } from "./roles";
 import { storeDiscoveryHref } from "./store-discovery";
 
-const publicPaths = /^\/(?:lojas|sobre|contato|catalogo|loja\/[a-zA-Z0-9-]+(?:\/produtos)?|produto\/[a-zA-Z0-9-]+)\/?$/;
+const publicPaths = /^\/(?:lojas|sobre|contato|catalogo|loja\/[a-zA-Z0-9-]+|produto\/[a-zA-Z0-9-]+)\/?$/;
 const accountPaths = /^\/(?:perfil|enderecos|carrinho|pedidos(?:\/[a-zA-Z0-9-]+)?|carrinhos\/[a-zA-Z0-9-]+\/checkout)\/?$/;
 const adminPaths = /^\/admin(?:\/(?:lojas(?:\/nova|\/[a-zA-Z0-9-]+\/editar)?|segmentos|categorias(?:\/nova|\/subcategorias\/nova)?))?\/?$/;
 const storePaths = /^\/painel(?:\/(?:loja|funcionarios|pedidos(?:\/[a-zA-Z0-9-]+)?|produtos(?:\/novo|\/[a-zA-Z0-9-]+\/(?:editar|imagens))?))?\/?$/;

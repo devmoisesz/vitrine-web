@@ -24,6 +24,7 @@ test("destinations must be allowed for the authenticated role", () => {
   assert.equal(loginDestination("?redirect=/painel/produtos", "Funcionário"), "/painel/produtos");
   assert.equal(loginDestination("?redirect=/admin/segmentos", "Admin"), "/admin/segmentos");
   assert.equal(loginDestination("?redirect=/produto/a", "Admin"), "/produto/a");
+  assert.equal(safeReturnPath("/loja/linha/produtos?name=vestido&page=2"), null);
   assert.equal(loginDestination("?redirect=/catalogo%3Fname%3DLoja"), "/lojas?name=Loja");
 });
 test("rejects external, unknown, encoded, API and auth-loop destinations", () => {

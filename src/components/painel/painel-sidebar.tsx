@@ -26,7 +26,7 @@ export function PainelSidebar() {
   const [open, setOpen] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const catalogHref = profile?.store_slug
-    ? `/loja/${encodeURIComponent(profile.store_slug)}/produtos`
+    ? `/loja/${encodeURIComponent(profile.store_slug)}`
     : "/lojas";
 
   async function handleLogout() {

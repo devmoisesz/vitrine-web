@@ -7,7 +7,6 @@ Implementação de 3 de outubro de 2026, conforme o guia e o HTML de referência
 - `/contato`: página comercial pública sem formulário, com quatro blocos explicativos e painel branco de acesso ao WhatsApp da equipe.
 - `/lojas`: “Explorar lojas”, com busca de marcas, seleção de segmentos administráveis, logo inteira e descrição completa. Sem banners nos cards, preços ou produtos; ordem de cadastro e filtros da API. `/catalogo` redireciona para essa descoberta.
 - `/loja/:slug`: navegação e identidade da loja, catálogo direto, apresentação, endereço, modalidades cadastradas e atendimento.
-- `/loja/:slug/produtos`: catálogo local completo, compartilhando busca, filtros e paginação com a vitrine.
 - `/produto/:id`: galeria, preço, tamanhos, quantidade, disponibilidade e carrinho, com a marca e navegação da loja proprietária.
 
 O contato comercial já existente foi mantido e normalizado para o formato internacional: `https://wa.me/5516996064411`. O cadastro comum de consumidor não cria uma loja.

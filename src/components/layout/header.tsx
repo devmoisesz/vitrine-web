@@ -35,7 +35,7 @@ function HeaderContent({
   const searchParams = useSearchParams();
   const returnTo = pathname + (searchParams.size ? `?${searchParams}` : "");
   const searchBasePath = storeSlug
-    ? `/loja/${encodeURIComponent(storeSlug)}/produtos`
+    ? `/loja/${encodeURIComponent(storeSlug)}`
     : "/lojas";
   const searchLabel = storeSlug ? "Buscar produtos nesta loja" : "Buscar lojas";
   const {

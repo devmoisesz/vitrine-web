@@ -4,7 +4,7 @@ import { Store } from "lucide-react";
 import type { SearchedStore } from "@/features/store/api/fetch-stores-search";
 
 export function StoreCard({ store }: { store: SearchedStore }) {
-  const href = `/loja/${encodeURIComponent(store.slug)}/produtos`;
+  const href = `/loja/${encodeURIComponent(store.slug)}`;
   return <article className="flex min-w-0 flex-col gap-4" data-slot="store-card">
     <Link href={href} aria-label={`Explorar loja ${store.name}`} className="relative flex aspect-square items-center justify-center bg-muted p-8 focus-visible:outline-2 focus-visible:outline-offset-4">
       {store.logo_image_url ? <Image src={store.logo_image_url} alt={`Logo da ${store.name}`} fill unoptimized sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw" className="object-contain p-8" />

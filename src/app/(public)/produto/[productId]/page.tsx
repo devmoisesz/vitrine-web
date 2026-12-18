@@ -46,7 +46,7 @@ function ProductContent({ productId }: { productId: string }) {
         </div>
       ) : (
         <div className="grid gap-10 md:grid-cols-2"><ProductGallery key={data.product.id} images={data.images} productName={data.product.name} /><section>
-          <Link href={`/loja/${data.product.store.slug}/produtos`} className="text-sm text-muted-foreground underline underline-offset-4">{data.product.store.name}</Link>
+          <Link href={`/loja/${data.product.store.slug}`} className="text-sm text-muted-foreground underline underline-offset-4">{data.product.store.name}</Link>
           <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{data.product.name}</h1>
           <p className="mt-4 text-xl font-medium">{formatBRL(data.product.price)}</p>
           {data.product.stock <= 0 && <span className="mt-5 inline-block bg-foreground px-3 py-1 text-xs uppercase tracking-wider text-background">Indisponível</span>}

@@ -79,7 +79,7 @@ test("commercial entry and per-store catalogues remain public and isolated", asy
     await expect(platformBar.getByRole("link", { name: "Suas compras" })).toHaveAttribute("href", "/pedidos");
     await expect(platformBar.getByRole("link", { name: "Carrinho" })).toHaveAttribute("href", "/carrinho");
   }
-  await page.goto("/loja/loja-a/produtos");
+  await page.goto("/loja/loja-a");
   await expect(page.getByText("Produto da loja A", { exact: true })).toBeVisible();
   await expect(page.getByText("Produto da loja B", { exact: true })).toHaveCount(0);
   await page.goto("/loja/loja-b");
@@ -97,12 +97,17 @@ test("commercial entry and per-store catalogues remain public and isolated", asy
   }
 });
 
+test("duplicate store products route is removed", async ({ page }) => {
+  const response = await page.goto("/loja/loja-a/produtos");
+  expect(response?.status()).toBe(404);
+});
+
 test("desktop account pages expose the profile and a return to the last store", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Desktop account navigation");
-  await page.goto("/loja/loja-a/produtos");
+  await page.goto("/loja/loja-a");
   await expect(page.getByText("Produto da loja A", { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("ultimaLojaVitrine")))
-    .toBe("/loja/loja-a/produtos");
+    .toBe("/loja/loja-a");
 
   await page.goto("/login?redirect=/carrinho");
   await login(page);
@@ -118,13 +123,13 @@ test("desktop account pages expose the profile and a return to the last store", 
   const backToStore = page.getByRole("link", { name: "Voltar para a loja" });
   await expect(backToStore).toHaveAttribute("href", "/lojas");
   await backToStore.click();
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
 
   await page.goto("/pedidos");
   const backFromOrders = page.getByRole("link", { name: "Voltar para a loja" });
   await expect(backFromOrders).toHaveAttribute("href", "/lojas");
   await backFromOrders.click();
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
 });
 
 test("product detail uses its owning store identity and links directly back to its catalog", async ({ page }, info) => {
@@ -152,15 +157,15 @@ test("product detail uses its owning store identity and links directly back to i
   expect(bannerBox && logoBox && logoBox.x > bannerBox.x + bannerBox.width / 2).toBe(true);
   expect(logoBox && bannerBox && logoBox.y + logoBox.height > bannerBox.y + bannerBox.height).toBe(true);
   await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
-    .toHaveAttribute("href", "/loja/loja-a/produtos");
+    .toHaveAttribute("href", "/loja/loja-a");
   await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
 
   await page.goto("/produto/product-b");
   await expect(page.getByRole("heading", { name: "Produto da loja B" })).toBeVisible();
   await expect(page.getByRole("banner")).not.toContainText("Vitrine Web");
   await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
-    .toHaveAttribute("href", "/loja/loja-b/produtos");
+    .toHaveAttribute("href", "/loja/loja-b");
   await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toHaveCount(0);
 
   if (info.project.name === "desktop") {
@@ -178,7 +183,7 @@ test("product detail uses its owning store identity and links directly back to i
 
 test("storefront product grid adapts across mobile, tablet and desktop widths", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Responsive viewport coverage");
-  await page.goto("/loja/loja-a/produtos");
+  await page.goto("/loja/loja-a");
 
   const grid = page.locator('[data-slot="product-grid"]');
   for (const [width, columns] of [[390, 2], [768, 2], [1024, 3], [1440, 4], [1920, 4]]) {
@@ -204,7 +209,7 @@ test("mobile store products provide compact search, grid and More drawer", async
   await expect(page).toHaveURL(/\/lojas$/);
   await expect(bottomNav.getByRole("link", { name: "Configurações" })).toHaveCount(0);
 
-  await page.goto("/loja/loja-a/produtos");
+  await page.goto("/loja/loja-a");
 
   const search = page.getByRole("searchbox", { name: "Buscar em Loja de teste A" });
   await expect(search).toBeVisible();
@@ -228,7 +233,7 @@ test("mobile store products provide compact search, grid and More drawer", async
   await bottomNav.getByRole("link", { name: "Perfil" }).click();
   await expect(page).toHaveURL(/\/perfil$/);
   await page.getByRole("navigation", { name: "Navegação inferior" }).getByRole("link", { name: "Início" }).click();
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
 
   const grid = page.locator('[data-slot="product-grid"]');
   await expect(grid).toBeVisible();
@@ -237,9 +242,9 @@ test("mobile store products provide compact search, grid and More drawer", async
 
   bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
   await bottomNav.getByRole("link", { name: "Início" }).click();
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
-  expect(await page.evaluate(() => localStorage.getItem("ultimaLojaVitrine"))).toBe("/loja/loja-a/produtos");
-  await page.goto("/loja/loja-a/produtos");
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
+  expect(await page.evaluate(() => localStorage.getItem("ultimaLojaVitrine"))).toBe("/loja/loja-a");
+  await page.goto("/loja/loja-a");
   bottomNav = page.getByRole("navigation", { name: "Navegação inferior" });
   await bottomNav.getByRole("button", { name: "Mais" }).click();
   const drawer = page.getByRole("dialog", { name: "Mais opções" });
@@ -256,9 +261,9 @@ test("mobile store products provide compact search, grid and More drawer", async
   await page.goto("/sobre");
   await expect(page.getByRole("navigation", { name: "Navegação inferior" })).toBeVisible();
 
-  await page.goto("/login?redirect=/loja/loja-a/produtos");
+  await page.goto("/login?redirect=/loja/loja-a");
   await login(page, "admin@example.test");
-  await expect(page).toHaveURL(/\/loja\/loja-a\/produtos$/);
+  await expect(page).toHaveURL(/\/loja\/loja-a$/);
   await expect(
     page.getByRole("navigation", { name: "Navegação inferior" }).getByRole("link", { name: "Configurações" }),
   ).toBeVisible();

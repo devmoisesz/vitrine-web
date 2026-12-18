@@ -42,7 +42,7 @@ Nenhuma nova API ou migração é necessária com os contratos disponíveis. O t
 - `/`: apresentação comercial com composição e paleta do HTML, exemplo alimentado por `/stores`, benefícios, funcionamento, perguntas frequentes e contato comercial. A loja demonstrativa cadastrada na API mantém sua identificação como demonstração.
 - `/sobre`: proposta para lojistas, etapas do cadastro assistido e contato existente pelo WhatsApp. O CTA não cria conta de consumidor como se ela fosse uma loja.
 - `/lojas`: busca de marcas, banners, logos, descrições, ordenação de cadastro explícita e paginação de 20 lojas. Sem produtos ou preços.
-- `/loja/:slug` e `/loja/:slug/produtos`: identidade própria, catálogo imediato, busca por nome/descrição, categorias/subcategorias e paginação de 40 produtos. Sobre, endereço, entrega, pagamento e WhatsApp usam apenas os dados disponíveis.
+- `/loja/:slug`: identidade própria, catálogo imediato, busca por nome/descrição, categorias/subcategorias e paginação de 40 produtos. Sobre, endereço, entrega, pagamento e WhatsApp usam apenas os dados disponíveis.
 - `/produto/:id`: identidade e navegação da loja, fotos, preço, tamanho, quantidade e carrinho existentes. Entrar para adicionar mantém o retorno ao produto.
 - Links antigos `/?name=...`, `categoryId`, `subcategoryId` ou `page` levam a `/lojas?origem=busca-global`, com explicação do novo caminho.
 - Cache inclui a loja e todos os filtros. Não há reaproveitamento de resultados anteriores entre lojas. Seleções de produto e busca são reiniciadas quando o contexto muda.

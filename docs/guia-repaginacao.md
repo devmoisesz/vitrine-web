@@ -22,7 +22,7 @@ Dentro da loja, manter banners, identidade, catálogo, galeria, cartões de prod
 | /lojas | Descoberta pública “Explorar lojas” |
 | /catalogo | Redirect permanente para /lojas, com consultas compatíveis |
 | /sobre e /contato | Informações comerciais públicas |
-| /loja/:slug e /loja/:slug/produtos | Catálogo público da loja; links preservados |
+| /loja/:slug | Página pública da loja e catálogo; a página duplicada /loja/:slug/produtos foi removida |
 | /produto/:id | Detalhe público, com tamanho/quantidade restauráveis pela URL |
 | Login ou cadastro com retorno válido | Retoma o destino interno autorizado, preservando parâmetros e seleções |
 | Autenticação sem retorno válido | /lojas para cliente; /admin ou /painel para os papéis correspondentes |
