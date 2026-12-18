@@ -14,7 +14,8 @@ test("discovery cards, accessible filters, URL state and legacy redirect", async
   await expect(page.getByRole("heading", { name: "Explorar lojas" })).toBeVisible();
   const header = page.locator("header");
   if (info.project.name === "mobile") {
-    await expect(header.getByRole("searchbox", { name: "Buscar lojas" })).toBeVisible();
+    await expect(header.getByRole("searchbox", { name: "Buscar lojas" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Buscar lojas pelo nome" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Carrinho de compras" })).toHaveAttribute("href", "/carrinho");
     await expect(header.getByRole("link", { name: "Minhas compras" })).toHaveAttribute("href", "/pedidos");
   } else {

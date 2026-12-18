@@ -48,23 +48,25 @@ function MobilePlatformHeaderContent({
   return (
     <header className="sticky top-0 z-40 bg-black px-3 py-2 md:hidden">
       <div className="flex h-10 items-center gap-2">
-        <form onSubmit={search} role="search" className="min-w-0 flex-1">
-          <label htmlFor="storefront-search" className="sr-only">
-            {searchLabel}
-          </label>
-          <div className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-black">
-            <Search aria-hidden="true" className="size-4 shrink-0" />
-            <input
-              key={searchValue}
-              id="storefront-search"
-              name="name"
-              type="search"
-              defaultValue={searchValue}
-              placeholder={searchLabel}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500"
-            />
-          </div>
-        </form>
+        {pathname === "/lojas" ? <div className="min-w-0 flex-1" aria-hidden="true" /> : (
+          <form onSubmit={search} role="search" className="min-w-0 flex-1">
+            <label htmlFor="storefront-search" className="sr-only">
+              {searchLabel}
+            </label>
+            <div className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-black">
+              <Search aria-hidden="true" className="size-4 shrink-0" />
+              <input
+                key={searchValue}
+                id="storefront-search"
+                name="name"
+                type="search"
+                defaultValue={searchValue}
+                placeholder={searchLabel}
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500"
+              />
+            </div>
+          </form>
+        )}
         {isAuthenticated ? <>
         <Link
           href="/carrinho"
