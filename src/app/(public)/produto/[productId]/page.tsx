@@ -37,7 +37,7 @@ function ProductContent({ productId }: { productId: string }) {
   useEffect(() => { if (!notice) return; const timeout = window.setTimeout(() => setNotice(null), 3000); return () => window.clearTimeout(timeout); }, [notice]);
 
   return (
-    <div className="min-h-screen bg-background">{!isLoading && !isError && data && <><Header storeSlug={data.product.store.slug} storeName={data.product.store.name} /><StoreProductHeader store={data.product.store} /></>}<main id="conteudo" className="mx-auto max-w-6xl px-4 pt-4 pb-8 md:px-8 md:pt-4 md:pb-12">
+    <div className="min-h-screen bg-background"><Header storeSlug={data?.product.store.slug} storeName={data?.product.store.name} />{!isLoading && !isError && data && <StoreProductHeader store={data.product.store} />}<main id="conteudo" className="mx-auto max-w-6xl px-4 pt-4 pb-8 md:px-8 md:pt-4 md:pb-12">
       {isLoading ? <ProductSkeleton /> : isError || !data ? (
         <div className="border border-dashed border-border p-10 text-center">
           <h1 className="font-display text-2xl font-semibold">{(error as { status?: number } | null)?.status === 404 ? "Produto não encontrado" : "Não foi possível carregar este produto"}</h1>

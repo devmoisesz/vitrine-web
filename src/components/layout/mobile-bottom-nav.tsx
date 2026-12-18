@@ -43,6 +43,7 @@ export function MobileBottomNav() {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const firstDrawerLinkRef = useRef<HTMLAnchorElement>(null);
+  const drawerRef = useRef<HTMLElementTagNameMap["section"]>(null);
 
   const isAdmin = !isLoading && isAdminRole(role);
   const isMerchant = !isLoading && isCollaboratorRole(role);
@@ -74,15 +75,42 @@ export function MobileBottomNav() {
 
   useEffect(() => {
     if (!isMoreOpen) return;
-    function closeOnEscape(event: KeyboardEvent) {
+
+    function handleDrawerKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsMoreOpen(false);
         moreButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = drawerRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusableElements?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const focusIsOutsideDrawer = !drawerRef.current?.contains(
+        document.activeElement,
+      );
+
+      if (event.shiftKey && (document.activeElement === firstElement || focusIsOutsideDrawer)) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (document.activeElement === lastElement || focusIsOutsideDrawer)) {
+        event.preventDefault();
+        firstElement.focus();
       }
     }
+
     firstDrawerLinkRef.current?.focus();
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", handleDrawerKeyDown);
+    return () => window.removeEventListener("keydown", handleDrawerKeyDown);
   }, [isMoreOpen]);
 
   const itemClass = (active: boolean) =>
@@ -163,6 +191,7 @@ export function MobileBottomNav() {
             className="absolute inset-0 h-full w-full bg-black/60"
           />
           <section
+            ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mais opções"

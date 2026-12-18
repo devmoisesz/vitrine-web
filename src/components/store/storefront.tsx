@@ -11,14 +11,14 @@ import { useStoreProfile } from "@/features/store/hooks/use-store-profile";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { translateDeliveryMethod, translatePaymentMethod } from "@/features/checkout/lib/build-whatsapp-message";
 
-export function Storefront({ slug, catalogOnly = false }: { slug: string; catalogOnly?: boolean }) {
+export function Storefront({ slug }: { slug: string }) {
   const profile = useStoreProfile(slug);
   const store = profile.data;
-  const basePath = `/loja/${slug}${catalogOnly ? "/produtos" : ""}`;
+  const basePath = `/loja/${slug}`;
   const aboutSection = store && (
     <section
       id="atendimento"
-      className={`mt-14 scroll-mt-20 border-t border-border pt-8 ${catalogOnly ? "mx-3 md:mx-0" : ""}`}
+      className="mt-14 scroll-mt-20 border-t border-border pt-8"
     >
       <h2 className="font-display text-xl font-semibold">Sobre {store.name}</h2>
       {store.description && <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-6 text-muted-foreground">{store.description}</p>}
@@ -35,7 +35,7 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
       {profile.isLoading ? (
         <main
           id="conteudo"
-          className={`mx-auto w-full max-w-[1400px] 2xl:max-w-[1720px] ${catalogOnly ? "px-3 pt-8 md:px-8" : "px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12"}`}
+          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
         >
           <div role="status" aria-label="Carregando loja">
             <div className="aspect-[4/1] animate-pulse bg-muted" />
@@ -45,7 +45,7 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
       ) : profile.isError || !store ? (
         <main
           id="conteudo"
-          className={`mx-auto w-full max-w-[1400px] 2xl:max-w-[1720px] ${catalogOnly ? "px-3 pt-8 md:px-8" : "px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12"}`}
+          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
         >
           <div className="border border-dashed border-border p-10 text-center">
             <h1 className="font-display text-2xl font-semibold">{(profile.error as { status?: number })?.status === 404 ? "Loja não encontrada" : "Não foi possível carregar esta loja"}</h1>
@@ -55,28 +55,16 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
           </div>
         </main>
       ) : (
-        <>
-          {catalogOnly && (
-            <>
-              <StoreProductsBar store={store} marketplace />
-            </>
-          )}
-          <main
-            id="conteudo"
-            className={`mx-auto w-full max-w-[1400px] 2xl:max-w-[1720px] ${catalogOnly ? "md:px-8 md:pb-12" : "px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12"}`}
-          >
-            {!catalogOnly && <StoreProductsBar store={store} />}
-            <Suspense fallback={<p role="status">Carregando catálogo…</p>}>
-              <StoreCatalog
-                key={slug}
-                slug={slug}
-                basePath={basePath}
-                marketplace={catalogOnly}
-              />
-            </Suspense>
-            {aboutSection}
-          </main>
-        </>
+        <main
+          id="conteudo"
+          className="mx-auto w-full max-w-[1400px] px-4 pt-0 pb-8 md:px-8 md:pt-0 md:pb-12 2xl:max-w-[1720px]"
+        >
+          <StoreProductsBar store={store} />
+          <Suspense fallback={<p role="status">Carregando catálogo…</p>}>
+            <StoreCatalog key={slug} slug={slug} basePath={basePath} />
+          </Suspense>
+          {aboutSection}
+        </main>
       )}
     </div>
   );

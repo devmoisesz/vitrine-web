@@ -180,6 +180,64 @@ test("product detail uses its owning store identity and links directly back to i
   await expect(page).toHaveURL(/\/lojas$/);
 });
 
+test("product detail keeps the platform header visible while its product is loading", async ({ page }, info) => {
+  let releaseRequest!: () => void;
+  let markRequestStarted!: () => void;
+  const waiting = new Promise<void>(resolve => { releaseRequest = resolve; });
+  const requestStarted = new Promise<void>(resolve => { markRequestStarted = resolve; });
+  await page.route("**/api/catalog/products/product-a", async route => {
+    markRequestStarted();
+    await waiting;
+    await route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+  });
+
+  const navigation = page.goto("/produto/product-a");
+  await requestStarted;
+  if (info.project.name === "desktop") {
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toBeVisible();
+    await expect(page.getByRole("link", { name: "Entrar" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("searchbox", { name: "Buscar lojas" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Entrar" })).toBeVisible();
+  }
+
+  releaseRequest();
+  await navigation;
+  await expect(page.locator("main h1")).toBeVisible();
+  if (info.project.name === "desktop") {
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toBeVisible();
+  } else {
+    await expect(page.getByRole("searchbox", { name: "Buscar lojas" })).toBeVisible();
+  }
+});
+
+test("mobile search focus is visible and the More dialog traps keyboard focus", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Mobile keyboard navigation");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/loja/loja-a");
+
+  const search = page.getByRole("searchbox", { name: "Buscar em Loja de teste A" });
+  await expect(search).toBeVisible();
+  await search.focus();
+  expect(await search.evaluate(element => getComputedStyle(element.parentElement!).boxShadow)).not.toBe("none");
+
+  const moreButton = page.getByRole("button", { name: "Mais" });
+  await moreButton.click();
+  const drawer = page.locator("#more-options-dialog");
+  await expect(drawer).toHaveAttribute("role", "dialog");
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
+  const firstLink = drawer.getByRole("link", { name: "Empresas que usam a Vitrine Web" });
+  await expect(firstLink).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(drawer.getByRole("link", { name: "Contato" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(moreButton).toBeFocused();
+});
+
 test("storefront product grid adapts across mobile, tablet and desktop widths", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Responsive viewport coverage");
   await page.goto("/loja/loja-a");

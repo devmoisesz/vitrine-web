@@ -53,7 +53,7 @@ function MobilePlatformHeaderContent({
             <label htmlFor="storefront-search" className="sr-only">
               {searchLabel}
             </label>
-            <div className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-black">
+            <div className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-black focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-black">
               <Search aria-hidden="true" className="size-4 shrink-0" />
               <input
                 key={searchValue}
