@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { ClipboardList, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ClipboardList, ShoppingCart } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { StoreAddress } from "./store-address";
@@ -65,6 +65,16 @@ export function Storefront({ slug }: { slug: string }) {
   const profile = useStoreProfile(slug);
   const store = profile.data;
   const basePath = `/loja/${slug}`;
+  const backToStores = (
+    <Link
+      href="/lojas"
+      aria-label="Voltar para todas as lojas"
+      className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <ArrowLeft aria-hidden="true" className="size-4" />
+      <span>Voltar</span>
+    </Link>
+  );
   const aboutSection = store && (
     <section
       id="atendimento"
@@ -88,6 +98,7 @@ export function Storefront({ slug }: { slug: string }) {
           id="conteudo"
           className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
+          {backToStores}
           <div role="status" aria-label="Carregando loja">
             <div className="aspect-[4/1] animate-pulse bg-muted" />
             <div className="mt-8 h-64 animate-pulse bg-muted" />
@@ -98,11 +109,11 @@ export function Storefront({ slug }: { slug: string }) {
           id="conteudo"
           className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
+          {backToStores}
           <div className="border border-dashed border-border p-10 text-center">
             <h1 className="font-display text-2xl font-semibold">{(profile.error as { status?: number })?.status === 404 ? "Loja não encontrada" : "Não foi possível carregar esta loja"}</h1>
             <p className="mt-2 text-sm text-muted-foreground">Confira o endereço ou tente novamente em instantes.</p>
             <Button className="mt-6" onClick={() => void profile.refetch()}>Tentar novamente</Button>
-            <div className="mt-4"><Link href="/lojas" className="text-sm underline">Voltar para Explorar lojas</Link></div>
           </div>
         </main>
       ) : (
@@ -110,6 +121,7 @@ export function Storefront({ slug }: { slug: string }) {
           id="conteudo"
           className="mx-auto w-full max-w-[1400px] px-4 pt-4 pb-8 md:px-8 md:pt-8 md:pb-12 2xl:max-w-[1720px]"
         >
+          {backToStores}
           <StoreProductsBar store={store} />
           <Suspense fallback={<p role="status">Carregando catálogo…</p>}>
             <StoreCatalog key={slug} slug={slug} basePath={basePath} />
