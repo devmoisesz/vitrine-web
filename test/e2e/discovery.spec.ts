@@ -149,13 +149,11 @@ test("product detail uses its owning store identity and links directly back to i
     await expect(mobileHeader.getByRole("link", { name: "Carrinho de compras" })).toHaveAttribute("href", "/carrinho");
     await expect(mobileHeader.getByRole("link", { name: "Minhas compras" })).toHaveAttribute("href", "/pedidos");
   }
-  await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toHaveCount(0);
+  await expect(page.locator('[data-slot="store-product-logo"]')).toHaveCount(0);
   await expect(storeBanner)
     .toHaveCSS("background-color", "rgb(34, 34, 34)");
-  const bannerBox = await storeBanner.boundingBox();
-  const logoBox = await page.locator('[data-slot="store-product-logo"]').boundingBox();
-  expect(bannerBox && logoBox && logoBox.x > bannerBox.x + bannerBox.width / 2).toBe(true);
-  expect(logoBox && bannerBox && logoBox.y + logoBox.height > bannerBox.y + bannerBox.height).toBe(true);
+  await expect(page.getByRole("link", { name: "Loja de teste A" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
     .toHaveAttribute("href", "/loja/loja-a");
   await page.getByRole("link", { name: "Voltar ao catálogo" }).click();

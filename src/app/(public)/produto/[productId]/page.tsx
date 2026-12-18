@@ -37,7 +37,7 @@ function ProductContent({ productId }: { productId: string }) {
   useEffect(() => { if (!notice) return; const timeout = window.setTimeout(() => setNotice(null), 3000); return () => window.clearTimeout(timeout); }, [notice]);
 
   return (
-    <div className="min-h-screen bg-background">{!isLoading && !isError && data && <><Header storeSlug={data.product.store.slug} storeName={data.product.store.name} /><StoreProductHeader store={data.product.store} /></>}<main id="conteudo" className="mx-auto max-w-6xl px-4 pt-6 pb-8 md:px-8 md:pt-8 md:pb-12">
+    <div className="min-h-screen bg-background">{!isLoading && !isError && data && <><Header storeSlug={data.product.store.slug} storeName={data.product.store.name} /><StoreProductHeader store={data.product.store} /></>}<main id="conteudo" className="mx-auto max-w-6xl px-4 pt-4 pb-8 md:px-8 md:pt-4 md:pb-12">
       {isLoading ? <ProductSkeleton /> : isError || !data ? (
         <div className="border border-dashed border-border p-10 text-center">
           <h1 className="font-display text-2xl font-semibold">{(error as { status?: number } | null)?.status === 404 ? "Produto não encontrado" : "Não foi possível carregar este produto"}</h1>
@@ -45,7 +45,7 @@ function ProductContent({ productId }: { productId: string }) {
           {(error as { status?: number } | null)?.status === 404 ? <Link href="/lojas" className="mt-6 inline-block bg-foreground px-5 py-2 text-sm text-background">Explorar lojas</Link> : <Button className="mt-6" onClick={() => void refetch()}>Tentar novamente</Button>}
         </div>
       ) : (
-        <div className="grid gap-10 md:grid-cols-2"><ProductGallery key={data.product.id} images={data.images} productName={data.product.name} /><section>
+        <div className="grid gap-10 md:grid-cols-2"><ProductGallery key={data.product.id} images={data.images} productName={data.product.name} /><section className="md:translate-x-4">
           <Link href={`/loja/${data.product.store.slug}`} className="text-sm text-muted-foreground underline underline-offset-4">{data.product.store.name}</Link>
           <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{data.product.name}</h1>
           <p className="mt-4 text-xl font-medium">{formatBRL(data.product.price)}</p>
