@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ClipboardList,
   Headset,
+  LayoutGrid,
   MoreHorizontal,
   ShieldCheck,
   ShoppingBag,
@@ -16,6 +17,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useStoreProfile } from "@/features/painel/hooks/use-store-profile";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 import { getStoreProductsPath, LAST_STORE_KEY } from "@/lib/store-navigation";
 import { ProfileMenu } from "./profile-menu";
@@ -36,7 +38,8 @@ function isWithinPath(pathname: string, route: string) {
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const { role, isLoading, isAuthenticated } = useAuth();
+  const { accessToken, role, isLoading, isAuthenticated } = useAuth();
+  const { data: profile } = useStoreProfile(accessToken);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const firstDrawerLinkRef = useRef<HTMLAnchorElement>(null);
@@ -44,6 +47,9 @@ export function MobileBottomNav() {
 
   const isAdmin = !isLoading && isAdminRole(role);
   const isMerchant = !isLoading && isCollaboratorRole(role);
+  const catalogHref = profile?.store_slug
+    ? `/loja/${encodeURIComponent(profile.store_slug)}`
+    : null;
   const isSettingsActive =
     isWithinPath(pathname, "/painel") || isWithinPath(pathname, "/admin");
   const isProfileActive = ["/perfil", "/enderecos"].some((route) =>
@@ -53,6 +59,9 @@ export function MobileBottomNav() {
     isWithinPath(pathname, route),
   );
   const isOrdersActive = isWithinPath(pathname, "/pedidos");
+  const isCatalogActive = Boolean(
+    catalogHref && isWithinPath(pathname, catalogHref),
+  );
   const isMoreActive = ["/lojas", "/sobre", "/contato"].some((route) =>
     isWithinPath(pathname, route),
   );
@@ -122,6 +131,16 @@ export function MobileBottomNav() {
       >
         {isAuthenticated && (
           <>
+            {isMerchant && catalogHref && (
+              <Link
+                href={catalogHref}
+                aria-current={isCatalogActive ? "page" : undefined}
+                className={itemClass(isCatalogActive)}
+              >
+                <LayoutGrid aria-hidden="true" className="size-5" />
+                <span className="text-[11px]">Catálogo</span>
+              </Link>
+            )}
             <ProfileMenu
               triggerAriaLabel="Abrir menu da conta"
               ariaCurrent={isProfileActive ? "page" : undefined}
@@ -142,14 +161,16 @@ export function MobileBottomNav() {
               <ShoppingBag aria-hidden="true" className="size-5" />
               <span className="text-[11px]">Carrinho</span>
             </Link>
-            <Link
-              href="/pedidos"
-              aria-current={isOrdersActive ? "page" : undefined}
-              className={itemClass(isOrdersActive)}
-            >
-              <ClipboardList aria-hidden="true" className="size-5" />
-              <span className="text-[11px]">Suas compras</span>
-            </Link>
+            {!isMerchant && (
+              <Link
+                href="/pedidos"
+                aria-current={isOrdersActive ? "page" : undefined}
+                className={itemClass(isOrdersActive)}
+              >
+                <ClipboardList aria-hidden="true" className="size-5" />
+                <span className="text-[11px]">Suas compras</span>
+              </Link>
+            )}
             {isAdmin && (
               <Link
                 href="/admin"
