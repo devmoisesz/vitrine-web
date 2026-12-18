@@ -1,17 +1,12 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { StoreBanner } from "@/components/store/store-banner";
 import { getStoreInitials } from "@/components/store/store-utils";
 import type { StoreProfile } from "@/types/store";
 
 export function StoreProductsBar({
   store,
-  slug,
   marketplace = false,
 }: {
   store: StoreProfile;
-  slug: string;
   marketplace?: boolean;
 }) {
   if (marketplace) {
@@ -49,26 +44,17 @@ export function StoreProductsBar({
 
   return (
     <div data-slot="store-products-bar" className="mb-8 border-b border-border pb-5">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/lojas"
-          aria-label="Voltar para Explorar lojas"
-          className="p-2 text-muted-foreground"
-        >
-          <ArrowLeft className="size-4" />
-        </Link>
-        <p className="text-xs text-muted-foreground">Produtos de {store.name}</p>
+      <div className="relative mx-auto w-full max-w-[1240px] px-1.5 md:px-0">
+        <div className="relative aspect-[4.15/1] w-full overflow-hidden bg-black md:aspect-[4.36/1]">
+          {store.banner_url && <Image src={store.banner_url} alt={`Capa da ${store.name}`} fill unoptimized sizes="(max-width: 768px) calc(100vw - 44px), 1240px" className="object-contain" />}
+        </div>
       </div>
-      <div className="mt-4 md:relative md:left-1/2 md:w-screen md:-translate-x-1/2">
-        <StoreBanner
-          bannerUrl={store.banner_url}
-          logoUrl={store.logo_url}
-          storeName={store.name}
-          compact
-          href={`/loja/${slug}`}
-        />
+      <div className="relative z-10 mx-auto -mt-12 w-full max-w-[1240px] px-1.5 md:-mt-16 md:px-0">
+        <div className="relative ml-[clamp(1rem,5%,2rem)] flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-muted font-display text-xl font-semibold shadow-md md:size-32 md:border-[6px]">
+          {store.logo_url ? <Image src={store.logo_url} alt={`Logo da ${store.name}`} fill unoptimized sizes="(max-width: 767px) 96px, 128px" className="object-cover" /> : getStoreInitials(store.name)}
+        </div>
       </div>
-      <h1 className="mt-3 font-display text-2xl font-semibold">{store.name}</h1>
+      <h1 className="mt-3 text-center font-display text-2xl font-semibold">{store.name}</h1>
     </div>
   );
 }

@@ -169,7 +169,7 @@ imagens, ordem das informações, controles de quantidade, seleção de
 tamanho ou botões. O pedido nessa tela é exclusivamente de
 posicionamento, com ajuste responsivo para não prejudicar telas menores.
 
-## 8. Consistência e responsividade
+## 8. Consistência e responsividade 
 
 -   Aplicar os ajustes de forma consistente em todas as páginas e
     componentes compartilhados afetados.

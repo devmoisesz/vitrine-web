@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ClipboardList, Search, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { authHref } from "@/lib/login-destination";
+import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 
 function MobilePlatformHeaderContent({
   storeSlug,
@@ -16,9 +17,10 @@ function MobilePlatformHeaderContent({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const isStorefront = Boolean(storeSlug && pathname.startsWith("/loja/"));
   const searchParams = useSearchParams();
   const searchValue = searchParams.get("name") ?? "";
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, role } = useAuth();
   const returnTo = pathname + (searchParams.size ? `?${searchParams}` : "");
   const basePath = storeSlug ? `/loja/${encodeURIComponent(storeSlug)}` : "/lojas";
 
@@ -83,6 +85,12 @@ function MobilePlatformHeaderContent({
           <Link href={authHref("/cadastro", returnTo)} className="rounded-md bg-white px-2 py-2 text-[11px] font-medium text-black">Cadastrar-se</Link>
         </div> : null}
       </div>
+      {isStorefront && !isLoading && (
+        <nav aria-label="Navegação da Vitrine Web" className="flex min-h-10 items-center gap-5 overflow-x-auto px-1 pt-1 text-xs font-medium text-white">
+          {isAuthenticated ? (isAdminRole(role) || isCollaboratorRole(role)) && <Link href={isAdminRole(role) ? "/admin" : "/painel"}>{isAdminRole(role) ? "Painel do Admin" : "Dashboard"}</Link>
+            : <><Link href="/sobre">Entenda a Vitrine Web</Link><Link href="/contato">Contato</Link></>}
+        </nav>
+      )}
     </header>
   );
 }
