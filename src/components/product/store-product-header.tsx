@@ -63,6 +63,7 @@ export function StoreProductHeader({ store }: { store: StoreSummary }) {
 
   return (
     <header
+      data-slot="store-product-banner"
       className="relative mb-7 flex h-28 w-full items-center bg-gray-100 px-3 md:mb-9 md:h-36 md:px-8"
       style={logoColor ? { backgroundColor: logoColor.background } : undefined}
     >
@@ -73,6 +74,7 @@ export function StoreProductHeader({ store }: { store: StoreSummary }) {
         style={logoColor ? { color: logoColor.foreground } : undefined}
       >
         <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+        <span className="min-w-0 truncate text-sm md:hidden">{store.name}</span>
         <span className="hidden md:inline">Voltar ao catálogo</span>
       </Link>
 

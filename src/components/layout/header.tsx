@@ -8,6 +8,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Menu } from "@base-ui/react/menu";
 import {
   ChevronDown,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   MoreHorizontal,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 
 import whiteLogo from "../../../img/vitrine-web-white.png";
+import whiteMonogram from "../../../img/white-logo.png";
 import blackLogo from "../../../img/vitrine-web-black.png";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { logout } from "@/features/auth/api/authenticate";
@@ -26,7 +28,7 @@ import { useProfile } from "@/features/profile/hooks/use-profile";
 import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
 import { authHref } from "@/lib/login-destination";
 
-function HeaderContent({ storeSlug, exploration = false, storefrontOverlay = false }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean }) {
+function HeaderContent({ storeSlug, exploration = false, storefrontOverlay = false, storefrontPlatformBar = false }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean; storefrontPlatformBar?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -122,6 +124,105 @@ function HeaderContent({ storeSlug, exploration = false, storefrontOverlay = fal
     } catch {
       toast.error("Não foi possível encerrar sua sessão. Tente novamente.");
     }
+  }
+
+  if (storefrontPlatformBar) {
+    return (
+      <header
+        data-slot="store-platform-bar"
+        className="relative z-40 hidden bg-black text-white md:block"
+      >
+        <div className="mx-auto flex min-h-14 max-w-[1720px] items-center justify-between gap-2 px-3 md:min-h-16 md:gap-4 md:px-8">
+          <Menu.Root modal={false}>
+            <Menu.Trigger
+              aria-label="Sobre a Vitrine Web"
+              className="flex min-h-11 shrink-0 items-center rounded-md px-1 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Image
+                src={whiteMonogram}
+                alt=""
+                width={220}
+                height={220}
+                priority
+                className="size-9 object-contain md:hidden"
+              />
+              <Image
+                src={whiteLogo}
+                alt=""
+                width={220}
+                height={220}
+                priority
+                className="hidden h-10 w-40 object-cover md:block"
+              />
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner side="bottom" align="start" sideOffset={8} className="z-[60]">
+                <Menu.Popup className="w-72 origin-top-left rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg outline-none transition-[opacity,transform] duration-150 ease-out data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0 data-[ending-style]:-translate-y-1 data-[ending-style]:opacity-0">
+                  <p className="text-sm text-gray-700">Feito por vitrine Web</p>
+                  <Menu.Item
+                    onClick={() => router.push("/lojas")}
+                    className="mt-3 flex min-h-10 w-full cursor-pointer items-center justify-center rounded-md bg-black px-3 text-sm font-medium text-white outline-none transition-colors hover:bg-gray-800 data-[highlighted]:bg-gray-800 focus-visible:ring-2 focus-visible:ring-gray-400"
+                  >
+                    Empresas que usam a Vitrine Web
+                  </Menu.Item>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+
+          <div className="flex min-w-0 items-center gap-1 md:gap-2">
+            {storeSlug && (
+              <>
+                <div
+                  className={`hidden items-center overflow-hidden border-b border-white/40 transition-[width] duration-200 md:flex ${isSearchOpen ? "w-24 lg:w-40 xl:w-56" : "w-0 border-transparent"}`}
+                >
+                  <input
+                    ref={inputRef}
+                    value={searchValue}
+                    onChange={(event) => handleSearchChange(event.target.value)}
+                    placeholder={searchLabel}
+                    aria-label={searchLabel}
+                    className="w-full bg-transparent py-1 text-sm text-white outline-none placeholder:text-white/60"
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-label={isSearchOpen ? "Fechar busca" : "Abrir busca"}
+                  onClick={() => {
+                    if (!isSearchOpen) setSearchValue(searchParams.get("name") ?? "");
+                    setIsSearchOpen((open) => !open);
+                  }}
+                  className="hidden size-10 items-center justify-center rounded-full transition-colors hover:bg-white/10 md:flex"
+                >
+                  {isSearchOpen ? <X className="size-5" /> : <Search className="size-5" />}
+                </button>
+              </>
+            )}
+            <Link
+              href="/pedidos"
+            className="flex min-h-10 items-center gap-2 rounded-md border border-white/30 px-2.5 text-xs font-medium transition-colors hover:bg-white/10 sm:px-3 sm:text-sm"
+            >
+            <ClipboardList aria-hidden="true" className="hidden size-4 shrink-0 md:block" />
+            <span className="md:hidden">Minhas compras</span>
+            <span className="hidden md:inline">Suas compras</span>
+            </Link>
+            <Link
+              href="/carrinho"
+            aria-label="Carrinho"
+            className="relative flex size-10 shrink-0 items-center justify-center rounded-md border border-white/30 transition-colors hover:bg-white/10 md:h-10 md:w-auto md:gap-2 md:px-3 md:text-sm md:font-medium"
+            >
+              <ShoppingBag aria-hidden="true" className="size-4 shrink-0" />
+            <span className="hidden md:inline">Carrinho</span>
+              {Boolean(cartCount) && (
+                <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-white text-[10px] font-semibold text-black">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </header>
+    );
   }
 
   return (
@@ -373,10 +474,10 @@ function HeaderContent({ storeSlug, exploration = false, storefrontOverlay = fal
   );
 }
 
-export function Header({ storeSlug, exploration, storefrontOverlay }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean } = {}) {
+export function Header({ storeSlug, exploration, storefrontOverlay, storefrontPlatformBar }: { storeSlug?: string; exploration?: boolean; storefrontOverlay?: boolean; storefrontPlatformBar?: boolean } = {}) {
   return (
     <Suspense fallback={null}>
-      <HeaderContent key={`${storeSlug ?? "stores"}:${Boolean(exploration)}:${Boolean(storefrontOverlay)}`} storeSlug={storeSlug} exploration={exploration} storefrontOverlay={storefrontOverlay} />
+      <HeaderContent key={`${storeSlug ?? "stores"}:${Boolean(exploration)}:${Boolean(storefrontOverlay)}:${Boolean(storefrontPlatformBar)}`} storeSlug={storeSlug} exploration={exploration} storefrontOverlay={storefrontOverlay} storefrontPlatformBar={storefrontPlatformBar} />
     </Suspense>
   );
 }

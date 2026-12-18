@@ -16,7 +16,7 @@ export function StoreProductsBar({
 }) {
   if (marketplace) {
     return (
-      <div className="relative mb-12 w-full md:left-1/2 md:mb-20 md:w-screen md:-translate-x-1/2 lg:mb-24">
+      <div data-slot="store-products-bar" className="relative mb-12 w-full md:left-1/2 md:mb-20 md:w-screen md:-translate-x-1/2 lg:mb-24">
         <div className="relative aspect-[4/1] min-h-36 w-full overflow-hidden bg-black">
           {store.banner_url && (
             <Image
@@ -25,7 +25,7 @@ export function StoreProductsBar({
               fill
               unoptimized
               sizes="100vw"
-              className="object-cover"
+              className="object-contain md:object-cover"
             />
           )}
         </div>
@@ -52,7 +52,7 @@ export function StoreProductsBar({
   }
 
   return (
-    <div className="mb-8 border-b border-border pb-5">
+    <div data-slot="store-products-bar" className="mb-8 border-b border-border pb-5">
       <div className="flex items-center gap-3">
         <Link
           href="/lojas"

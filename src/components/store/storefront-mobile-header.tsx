@@ -3,7 +3,7 @@
 import { Suspense, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MessageCircle, Search, ShoppingCart } from "lucide-react";
+import { ClipboardList, Search, ShoppingCart } from "lucide-react";
 
 function MobileStoreHeaderContent({
   slug,
@@ -35,8 +35,8 @@ function MobileStoreHeaderContent({
   const searchLabel = `Buscar em ${storeName || "loja"}`;
 
   return (
-    <header className="absolute left-0 right-0 top-0 z-20 px-3 pt-2 md:hidden">
-      <div className="flex h-10 items-center gap-3">
+    <header className="sticky top-0 z-40 bg-black px-3 py-2 md:hidden">
+      <div className="flex h-10 items-center gap-2">
         <form onSubmit={search} role="search" className="min-w-0 flex-1">
           <label htmlFor="storefront-search" className="sr-only">
             {searchLabel}
@@ -61,13 +61,13 @@ function MobileStoreHeaderContent({
         >
           <ShoppingCart aria-hidden="true" className="size-5" />
         </Link>
-        <a
-          href="#atendimento"
-          aria-label="Falar com a loja"
-          className="flex size-9 shrink-0 items-center justify-center text-white"
+        <Link
+          href="/pedidos"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/60 px-2 text-[11px] font-medium text-white"
         >
-          <MessageCircle aria-hidden="true" className="size-5" />
-        </a>
+          <ClipboardList aria-hidden="true" className="size-4" />
+          <span>Minhas compras</span>
+        </Link>
       </div>
     </header>
   );

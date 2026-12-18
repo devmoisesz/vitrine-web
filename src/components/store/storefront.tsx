@@ -32,13 +32,7 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
 
   return (
     <div className="relative min-h-screen bg-background">
-      {catalogOnly ? (
-        <>
-          <div className="hidden md:block"><Header storeSlug={slug} storefrontOverlay /></div>
-        </>
-      ) : (
-        <Header storeSlug={slug} />
-      )}
+      <Header storeSlug={slug} storefrontPlatformBar />
       {profile.isLoading ? (
         <main
           id="conteudo"
@@ -64,10 +58,10 @@ export function Storefront({ slug, catalogOnly = false }: { slug: string; catalo
       ) : (
         <>
           {catalogOnly && (
-            <div className="relative">
-              <StoreProductsBar store={store} slug={slug} marketplace />
+            <>
               <StorefrontMobileHeader slug={slug} storeName={store.name} />
-            </div>
+              <StoreProductsBar store={store} slug={slug} marketplace />
+            </>
           )}
           <main
             id="conteudo"

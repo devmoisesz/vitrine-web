@@ -61,7 +61,7 @@ test("discovery cards, accessible filters, URL state and legacy redirect", async
   await expect(cards).toHaveCount(1);
 });
 
-test("commercial entry and per-store catalogues remain public and isolated", async ({ page }) => {
+test("commercial entry and per-store catalogues remain public and isolated", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Sua loja/ })).toBeVisible();
   await page.goto("/loja/loja-a/produtos");
@@ -70,17 +70,39 @@ test("commercial entry and per-store catalogues remain public and isolated", asy
   await page.goto("/loja/loja-b");
   await expect(page.getByText("Produto da loja B", { exact: true })).toBeVisible();
   await expect(page.getByText("Produto da loja A", { exact: true })).toHaveCount(0);
+  if (info.project.name === "desktop") {
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toBeVisible();
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toContainText("Vitrine Web");
+    await expect(page.locator('[data-slot="store-platform-bar"]').getByRole("link", { name: "Suas compras" })).toHaveAttribute("href", "/pedidos");
+    await expect(page.locator('[data-slot="store-platform-bar"]').getByRole("link", { name: "Carrinho" })).toHaveAttribute("href", "/carrinho");
+    await expect(page.locator('[data-slot="store-products-bar"]')).toBeVisible();
+  } else {
+    const platformBar = page.locator('[data-slot="store-platform-bar"]');
+    await expect(platformBar).toBeHidden();
+  }
 });
 
-test("product detail uses its owning store identity and links directly back to its catalog", async ({ page }) => {
+test("product detail uses its owning store identity and links directly back to its catalog", async ({ page }, info) => {
   await page.goto("/produto/product-a");
   await expect(page.getByRole("heading", { name: "Produto da loja A" })).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText("Voltar ao catálogo");
-  await expect(page.getByRole("banner")).not.toContainText("Vitrine Web");
+  const storeBanner = page.locator('[data-slot="store-product-banner"]');
+  await expect(storeBanner).toContainText("Voltar ao catálogo");
+  await expect(storeBanner).not.toContainText("Vitrine Web");
+  if (info.project.name === "desktop") {
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toBeVisible();
+    await expect(page.locator('[data-slot="store-platform-bar"]')).toContainText("Vitrine Web");
+  } else {
+    const platformBar = page.locator('[data-slot="store-platform-bar"]');
+    await expect(platformBar).toBeHidden();
+    await expect(storeBanner).toContainText("Loja de teste A");
+    const mobileHeader = page.locator("header").filter({ has: page.getByRole("searchbox", { name: "Buscar em Loja de teste A" }) });
+    await expect(mobileHeader.getByRole("link", { name: "Carrinho de compras" })).toHaveAttribute("href", "/carrinho");
+    await expect(mobileHeader.getByRole("link", { name: "Minhas compras" })).toHaveAttribute("href", "/pedidos");
+  }
   await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toBeVisible();
-  await expect(page.locator('[data-slot="store-product-logo"]'))
+  await expect(storeBanner)
     .toHaveCSS("background-color", "rgb(34, 34, 34)");
-  const bannerBox = await page.getByRole("banner").boundingBox();
+  const bannerBox = await storeBanner.boundingBox();
   const logoBox = await page.locator('[data-slot="store-product-logo"]').boundingBox();
   expect(bannerBox && logoBox && logoBox.x > bannerBox.x + bannerBox.width / 2).toBe(true);
   expect(logoBox && bannerBox && logoBox.y + logoBox.height > bannerBox.y + bannerBox.height).toBe(true);
@@ -95,6 +117,11 @@ test("product detail uses its owning store identity and links directly back to i
   await expect(page.getByRole("link", { name: "Voltar ao catálogo" }))
     .toHaveAttribute("href", "/loja/loja-b/produtos");
   await expect(page.getByRole("img", { name: "Logo da Loja de teste A" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Sobre a Vitrine Web" }).click();
+  await expect(page.getByText("Feito por vitrine Web")).toBeVisible();
+  await page.getByRole("menuitem", { name: "Empresas que usam a Vitrine Web" }).click();
+  await expect(page).toHaveURL(/\/lojas$/);
 });
 
 test("storefront product grid adapts across mobile, tablet and desktop widths", async ({ page }, info) => {
@@ -105,6 +132,10 @@ test("storefront product grid adapts across mobile, tablet and desktop widths", 
   for (const [width, columns] of [[390, 2], [768, 2], [1024, 3], [1440, 4], [1920, 4]]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(grid).toBeVisible();
+    if (width === 390) {
+      const banner = await page.locator('[data-slot="store-products-bar"] > div').first().boundingBox();
+      expect(banner?.height).toBe(144);
+    }
     expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length))
       .toBe(columns);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -125,6 +156,16 @@ test("mobile store products provide compact search, grid and More drawer", async
 
   const search = page.getByRole("searchbox", { name: "Buscar em Loja de teste A" });
   await expect(search).toBeVisible();
+  const mobileStoreHeader = page.locator("header").filter({ has: search });
+  await expect(page.locator('[data-slot="store-platform-bar"]')).toBeHidden();
+  await expect(mobileStoreHeader).toHaveCSS("position", "sticky");
+  await expect(mobileStoreHeader).toHaveCSS("top", "0px");
+  await expect(mobileStoreHeader.getByRole("link", { name: "Carrinho de compras" })).toHaveAttribute("href", "/carrinho");
+  await expect(mobileStoreHeader.getByRole("link", { name: "Minhas compras" })).toHaveAttribute("href", "/pedidos");
+  await expect(mobileStoreHeader.getByRole("link", { name: "Falar com a loja" })).toHaveCount(0);
+  const headerBox = await mobileStoreHeader.boundingBox();
+  const bannerBox = await page.locator('[data-slot="store-products-bar"] > div').first().boundingBox();
+  expect(headerBox && bannerBox && headerBox.y + headerBox.height <= bannerBox.y).toBe(true);
   await search.fill("Produto da loja A");
   await search.press("Enter");
   await expect(page).toHaveURL(/name=Produto\+da\+loja\+A/);
