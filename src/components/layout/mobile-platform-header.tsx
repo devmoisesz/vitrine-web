@@ -20,6 +20,7 @@ function MobilePlatformHeaderContent({
   const router = useRouter();
   const pathname = usePathname();
   const isStorefront = Boolean(storeSlug && pathname.startsWith("/loja/"));
+  const isCatalogPage = isStorefront || pathname === "/lojas";
   const searchParams = useSearchParams();
   const searchValue = searchParams.get("name") ?? "";
   const { isAuthenticated, isLoading, role } = useAuth();
@@ -46,28 +47,68 @@ function MobilePlatformHeaderContent({
   const searchLabel = storeSlug
     ? `Buscar em ${storeName || "loja"}`
     : "Buscar lojas";
+  const dashboard = isAdminRole(role)
+    ? { href: "/admin", label: "Painel do Admin" }
+    : isCollaboratorRole(role)
+      ? { href: "/painel", label: "Dashboard" }
+      : null;
 
-  if (isStorefront) {
+  if (isCatalogPage) {
     return (
-      <header
-        data-slot="mobile-store-platform-bar"
-        className="sticky top-0 z-40 flex h-[84px] items-center justify-center bg-black px-4 md:hidden"
-      >
-        <Link
-          href="/"
-          aria-label="Vitrine Web"
-          className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+      <>
+        <header
+          data-slot="mobile-store-platform-bar"
+          className="sticky top-0 z-40 flex h-[84px] items-center justify-center bg-black px-4 md:hidden"
         >
-          <Image
-            src={whiteLogo}
-            alt=""
-            width={960}
-            height={960}
-            priority
-            className="h-10 w-40 object-cover"
-          />
-        </Link>
-      </header>
+          <Link
+            href="/"
+            aria-label="Vitrine Web"
+            className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            <Image
+              src={whiteLogo}
+              alt=""
+              width={960}
+              height={960}
+              priority
+              className="h-10 w-40 object-cover"
+            />
+          </Link>
+        </header>
+        <nav
+          aria-label={isStorefront ? "Atalhos da loja" : "Navegação da Vitrine Web"}
+          className="mx-auto flex w-[92vw] max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:hidden"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
+            {isLoading ? (
+              <span className="h-9 w-28 animate-pulse rounded bg-muted" aria-label="Carregando navegação" />
+            ) : isAuthenticated ? (
+              <>
+                {dashboard && <Link href={dashboard.href} className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">{dashboard.label}</Link>}
+                <Link href="/pedidos" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
+                  <ClipboardList aria-hidden="true" className="size-4" />
+                  Minhas compras
+                </Link>
+                <Link href="/carrinho" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
+                  <ShoppingCart aria-hidden="true" className="size-4" />
+                  Carrinho
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/sobre" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Entenda a Vitrine Web</Link>
+                <Link href="/contato" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Contato</Link>
+              </>
+            )}
+          </div>
+          {!isLoading && !isAuthenticated && (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Link href={authHref("/login", returnTo)} className="min-h-9 rounded border border-border px-3 py-2 text-xs font-medium text-foreground">Entrar</Link>
+              <Link href={authHref("/cadastro", returnTo)} className="min-h-9 rounded bg-foreground px-3 py-2 text-xs font-medium text-background">Cadastrar-se</Link>
+            </div>
+          )}
+        </nav>
+      </>
     );
   }
 
@@ -113,12 +154,6 @@ function MobilePlatformHeaderContent({
           <Link href={authHref("/cadastro", returnTo)} className="rounded-md bg-white px-2 py-2 text-[11px] font-medium text-black">Cadastrar-se</Link>
         </div> : null}
       </div>
-      {isStorefront && !isLoading && (
-        <nav aria-label="Navegação da Vitrine Web" className="flex min-h-10 items-center gap-5 overflow-x-auto px-1 pt-1 text-xs font-medium text-white">
-          {isAuthenticated ? (isAdminRole(role) || isCollaboratorRole(role)) && <Link href={isAdminRole(role) ? "/admin" : "/painel"}>{isAdminRole(role) ? "Painel do Admin" : "Dashboard"}</Link>
-            : <><Link href="/sobre">Entenda a Vitrine Web</Link><Link href="/contato">Contato</Link></>}
-        </nav>
-      )}
     </header>
   );
 }

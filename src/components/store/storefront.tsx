@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, ClipboardList, ShoppingCart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { StoreAddress } from "./store-address";
@@ -11,55 +11,8 @@ import { StoreCatalog } from "./store-catalog";
 import { useStoreProfile } from "@/features/store/hooks/use-store-profile";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { translateDeliveryMethod, translatePaymentMethod } from "@/features/checkout/lib/build-whatsapp-message";
-import { useAuth } from "@/features/auth/hooks/use-auth";
-import { authHref } from "@/lib/login-destination";
-import { isAdminRole, isCollaboratorRole } from "@/lib/roles";
-
-function StorefrontMobileActions({ slug }: { slug: string }) {
-  const { isAuthenticated, isLoading, role } = useAuth();
-  const dashboard = isAdminRole(role)
-    ? { href: "/admin", label: "Painel do Admin" }
-    : isCollaboratorRole(role)
-      ? { href: "/painel", label: "Dashboard" }
-      : null;
-  const returnTo = `/loja/${encodeURIComponent(slug)}`;
-
-  return (
-    <nav
-      aria-label="Atalhos da loja"
-      className="mx-auto flex w-[92vw] max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:hidden"
-    >
-      <div className="flex min-w-0 flex-wrap items-center gap-1">
-        {isLoading ? (
-          <span className="h-9 w-28 animate-pulse rounded bg-muted" aria-label="Carregando navegação" />
-        ) : isAuthenticated ? (
-          <>
-            {dashboard && <Link href={dashboard.href} className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">{dashboard.label}</Link>}
-            <Link href="/pedidos" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
-              <ClipboardList aria-hidden="true" className="size-4" />
-              Minhas compras
-            </Link>
-            <Link href="/carrinho" className="flex min-h-9 items-center gap-1.5 rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">
-              <ShoppingCart aria-hidden="true" className="size-4" />
-              Carrinho
-            </Link>
-          </>
-        ) : (
-          <>
-            <Link href="/sobre" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Entenda a Vitrine Web</Link>
-            <Link href="/contato" className="rounded px-2 py-2 text-xs font-medium text-foreground hover:bg-muted">Contato</Link>
-          </>
-        )}
-      </div>
-      {!isLoading && !isAuthenticated && (
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Link href={authHref("/login", returnTo)} className="min-h-9 rounded border border-border px-3 py-2 text-xs font-medium text-foreground">Entrar</Link>
-          <Link href={authHref("/cadastro", returnTo)} className="min-h-9 rounded bg-foreground px-3 py-2 text-xs font-medium text-background">Cadastrar-se</Link>
-        </div>
-      )}
-    </nav>
-  );
-}
+import { ShareActions } from "@/components/share/share-actions";
+import { buildPublicPageUrl } from "@/lib/public-page-url";
 
 export function Storefront({ slug }: { slug: string }) {
   const profile = useStoreProfile(slug);
@@ -92,7 +45,6 @@ export function Storefront({ slug }: { slug: string }) {
   return (
     <div className="relative min-h-screen bg-background">
       <Header storeSlug={slug} storeName={store?.name} />
-      <StorefrontMobileActions slug={slug} />
       {profile.isLoading ? (
         <main
           id="conteudo"
@@ -123,6 +75,13 @@ export function Storefront({ slug }: { slug: string }) {
         >
           {backToStores}
           <StoreProductsBar store={store} />
+          <div className="mb-6 flex justify-center md:justify-end">
+            <ShareActions
+              type="loja"
+              url={buildPublicPageUrl(`/loja/${encodeURIComponent(slug)}`)}
+              message={`Confira a loja ${store.name} na Vitrine Web.`}
+            />
+          </div>
           <Suspense fallback={<p role="status">Carregando catálogo…</p>}>
             <StoreCatalog key={slug} slug={slug} basePath={basePath} />
           </Suspense>

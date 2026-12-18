@@ -12,28 +12,28 @@ test("discovery cards, accessible filters, URL state and legacy redirect", async
   await page.goto("/catalogo");
   await expect(page).toHaveURL(/\/lojas$/);
   await expect(page.getByRole("heading", { name: "Explorar lojas" })).toBeVisible();
-  const header = page.locator("header");
+  const desktopHeader = page.locator('[data-slot="store-platform-bar"]');
+  const mobileHeader = page.locator('[data-slot="mobile-store-platform-bar"]');
   if (info.project.name === "mobile") {
-    await expect(header.getByRole("searchbox", { name: "Buscar lojas" })).toHaveCount(0);
+    await expect(mobileHeader).toBeVisible();
+    await expect(mobileHeader.getByRole("link")).toHaveCount(1);
+    await expect(mobileHeader.getByRole("link", { name: "Vitrine Web" })).toBeVisible();
+    await expect(mobileHeader.getByRole("searchbox")).toHaveCount(0);
+    const mobileActions = page.getByRole("navigation", { name: "Navegação da Vitrine Web" });
+    for (const label of ["Entenda a Vitrine Web", "Contato", "Entrar", "Cadastrar-se"]) {
+      await expect(mobileActions.getByRole("link", { name: label })).toBeVisible();
+    }
     await expect(page.getByRole("textbox", { name: "Buscar lojas pelo nome" })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Carrinho de compras" })).toHaveAttribute("href", "/carrinho");
-    await expect(header.getByRole("link", { name: "Minhas compras" })).toHaveAttribute("href", "/pedidos");
   } else {
-    await expect(header.getByRole("link", { name: "Explorar lojas" })).toBeHidden();
-    const logoMenu = header.getByRole("button", { name: "Sobre a Vitrine Web" });
-    await expect(logoMenu).toBeVisible();
-    await expect(header.getByRole("button", { name: "Abrir busca" })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Suas compras" })).toBeVisible();
-    await expect(header.getByRole("link", { name: "Carrinho" })).toBeVisible();
-    await logoMenu.click();
-    await expect(page.getByRole("menuitem", { name: "Empresas que usam a Vitrine Web" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    const openSearch = header.getByRole("button", { name: "Abrir busca" });
-    await openSearch.click();
-    await expect(header.getByRole("textbox", { name: "Buscar lojas" })).toBeVisible();
-    await header.getByRole("button", { name: "Fechar busca" }).click();
+    await expect(desktopHeader).toBeVisible();
+    await expect(desktopHeader.getByRole("link", { name: "Vitrine Web" })).toBeVisible();
+    await expect(desktopHeader.getByRole("link", { name: "Entenda a Vitrine Web" })).toBeVisible();
+    await expect(desktopHeader.getByRole("link", { name: "Contato" })).toBeVisible();
+    await expect(desktopHeader.getByRole("link", { name: "Entrar" })).toBeVisible();
+    await expect(desktopHeader.getByRole("link", { name: "Cadastrar-se" })).toBeVisible();
+    await expect(desktopHeader.getByRole("searchbox")).toHaveCount(0);
+    await expect(desktopHeader.getByRole("button", { name: "Abrir busca" })).toHaveCount(0);
   }
-  await expect(header.getByRole("link", { name: "Contato" })).toHaveCount(0);
   await expect(page.locator("footer").getByRole("link", { name: "Contato" })).toBeVisible();
   const cards = page.locator('[data-slot="store-card"]');
   await expect(cards).toHaveCount(2);

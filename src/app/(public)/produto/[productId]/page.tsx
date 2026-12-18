@@ -14,6 +14,8 @@ import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { useProductDetail } from "@/features/catalog/hooks/use-product-detail";
 import { formatBRL } from "@/lib/format";
+import { ShareActions } from "@/components/share/share-actions";
+import { buildPublicPageUrl } from "@/lib/public-page-url";
 
 function ProductSkeleton() {
   return <div className="grid gap-10 md:grid-cols-2"><div className="aspect-[3/4] animate-pulse bg-muted" /><div className="space-y-5"><div className="h-10 w-3/4 animate-pulse bg-muted" /><div className="h-5 w-1/3 animate-pulse bg-muted" /><div className="h-24 animate-pulse bg-muted" /></div></div>;
@@ -48,6 +50,13 @@ function ProductContent({ productId }: { productId: string }) {
         <div className="grid gap-10 md:grid-cols-2"><ProductGallery key={data.product.id} images={data.images} productName={data.product.name} /><section className="md:translate-x-4">
           <Link href={`/loja/${data.product.store.slug}`} className="text-sm text-muted-foreground underline underline-offset-4">{data.product.store.name}</Link>
           <h1 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{data.product.name}</h1>
+          <div className="mt-3">
+            <ShareActions
+              type="produto"
+              url={buildPublicPageUrl(`/produto/${encodeURIComponent(data.product.id)}`)}
+              message={`Confira este produto: ${data.product.name} na Vitrine Web.`}
+            />
+          </div>
           <p className="mt-4 text-xl font-medium">{formatBRL(data.product.price)}</p>
           {data.product.stock <= 0 && <span className="mt-5 inline-block bg-foreground px-3 py-1 text-xs uppercase tracking-wider text-background">Indisponível</span>}
           <SizeSelector sizes={data.product.sizes} value={size} onChange={value => select(value, quantity)} />

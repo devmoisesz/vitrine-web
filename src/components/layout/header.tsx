@@ -33,6 +33,7 @@ function HeaderContent({
   const router = useRouter();
   const pathname = usePathname();
   const isStorefront = Boolean(storeSlug && pathname.startsWith("/loja/"));
+  const isCatalogPage = isStorefront || pathname === "/lojas";
   const searchParams = useSearchParams();
   const returnTo = pathname + (searchParams.size ? `?${searchParams}` : "");
   const searchBasePath = storeSlug
@@ -106,15 +107,15 @@ function HeaderContent({
         data-slot="store-platform-bar"
         className="relative z-40 hidden bg-black text-white md:block"
       >
-        <div className={`mx-auto flex max-w-[1720px] items-center justify-between gap-2 px-3 md:gap-4 md:px-8 ${isStorefront ? "relative min-h-28" : "min-h-14 md:min-h-16"}`}>
-          {isStorefront && (
+        <div className={`mx-auto flex max-w-[1720px] items-center justify-between gap-2 px-3 md:gap-4 md:px-8 ${isCatalogPage ? "relative min-h-28" : "min-h-14 md:min-h-16"}`}>
+          {isCatalogPage && (
             <nav aria-label="Navegação da Vitrine Web" className="relative z-20 flex min-w-0 max-w-[34%] flex-wrap items-center gap-x-2 gap-y-1 md:gap-x-5">
               {isAuthLoading ? <span className="h-8 w-28 animate-pulse rounded bg-white/10" aria-label="Carregando navegação" />
                 : isAuthenticated ? dashboard && <Link href={dashboard.href} className="rounded px-2 py-2 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-sm">{isAdminRole(role) ? "Painel do Admin" : "Dashboard"}</Link>
                 : <><Link href="/sobre" className="rounded px-2 py-2 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-sm">Entenda a Vitrine Web</Link><Link href="/contato" className="rounded px-2 py-2 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-sm">Contato</Link></>}
             </nav>
           )}
-          {isStorefront && (
+          {isCatalogPage && (
             <Link
               href="/"
               aria-label="Vitrine Web"
@@ -130,7 +131,7 @@ function HeaderContent({
               />
             </Link>
           )}
-          {!isStorefront && <Menu.Root modal={false}>
+          {!isCatalogPage && <Menu.Root modal={false}>
             <Menu.Trigger
               aria-label="Sobre a Vitrine Web"
               className="flex min-h-11 shrink-0 items-center rounded-md px-1 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -164,14 +165,14 @@ function HeaderContent({
             </Menu.Portal>
           </Menu.Root>}
 
-          <div className={`relative z-20 flex min-w-0 items-center gap-1 md:gap-2 ${isStorefront ? "max-w-[42%] flex-wrap justify-end" : ""}`}>
-            {!isStorefront && <Link
+          <div className={`relative z-20 flex min-w-0 items-center gap-1 md:gap-2 ${isCatalogPage ? "max-w-[42%] flex-wrap justify-end" : ""}`}>
+            {!isCatalogPage && <Link
               href="/contato"
               className="hidden min-h-10 items-center rounded-md px-3 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex"
             >
               Contato
             </Link>}
-            {!isStorefront && pathname !== "/" && pathname !== "/lojas" && <>
+            {!isCatalogPage && pathname !== "/" && pathname !== "/lojas" && <>
             <div
               className={`hidden items-center overflow-hidden border-b border-white/40 transition-[width] duration-200 md:flex ${
                 isSearchOpen ? "w-24 lg:w-40 xl:w-56" : "w-0 border-transparent"

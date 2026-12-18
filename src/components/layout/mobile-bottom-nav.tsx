@@ -62,6 +62,10 @@ export function MobileBottomNav() {
   );
 
   useEffect(() => {
+    if (isLoading || isAuthenticated) setIsMoreOpen(false);
+  }, [isAuthenticated, isLoading]);
+
+  useEffect(() => {
     const currentStorePath = getStoreProductsPath(pathname);
     if (currentStorePath) {
       window.localStorage.setItem(LAST_STORE_KEY, currentStorePath);
@@ -168,21 +172,23 @@ export function MobileBottomNav() {
           <UserRound aria-hidden="true" className="size-5" />
           <span className="text-[11px]">Perfil</span>
         </Link>}
-        <button
-          type="button"
-          ref={moreButtonRef}
-          aria-haspopup="dialog"
-          aria-controls="more-options-dialog"
-          aria-expanded={isMoreOpen}
-          onClick={() => setIsMoreOpen(true)}
-          className={itemClass(isMoreActive)}
-        >
-          <MoreHorizontal aria-hidden="true" className="size-5" />
-          <span className="text-[11px]">Mais</span>
-        </button>
+        {!isLoading && !isAuthenticated && (
+          <button
+            type="button"
+            ref={moreButtonRef}
+            aria-haspopup="dialog"
+            aria-controls="more-options-dialog"
+            aria-expanded={isMoreOpen}
+            onClick={() => setIsMoreOpen(true)}
+            className={itemClass(isMoreActive)}
+          >
+            <MoreHorizontal aria-hidden="true" className="size-5" />
+            <span className="text-[11px]">Mais</span>
+          </button>
+        )}
       </nav>
 
-      {isMoreOpen && (
+      {!isLoading && !isAuthenticated && isMoreOpen && (
         <div className="fixed inset-0 z-[60] md:hidden">
           <button
             type="button"
