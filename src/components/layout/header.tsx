@@ -141,6 +141,13 @@ function HeaderContent({
           </Menu.Root>
 
           <div className="flex min-w-0 items-center gap-1 md:gap-2">
+            <Link
+              href="/contato"
+              className="hidden min-h-10 items-center rounded-md px-3 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex"
+            >
+              Contato
+            </Link>
+            {pathname !== "/" && <>
             <div
               className={`hidden items-center overflow-hidden border-b border-white/40 transition-[width] duration-200 md:flex ${
                 isSearchOpen ? "w-24 lg:w-40 xl:w-56" : "w-0 border-transparent"
@@ -172,6 +179,7 @@ function HeaderContent({
                 <Search className="size-5" />
               )}
             </button>
+            </>}
             {isAuthenticated && <Link
               href="/pedidos"
               className="flex min-h-10 items-center gap-2 rounded-md border border-white/30 px-2.5 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3 sm:text-sm"
